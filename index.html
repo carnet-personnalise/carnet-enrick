@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Ma journée</title>
+<!-- Application mobile (PWA) : utile seulement une fois le carnet mis en ligne -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#FF8F00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma journée">
+<link rel="icon" id="favicon" href="">
+<link rel="apple-touch-icon" id="touchicon" href="">
+<style>
+:root{
+  --nuit:#00838F; --nuit2:#006064; --or:#FFB300; --fond:#FFF8EE; --texte:#1F2937; --gris:#6B7280;
+  --carte:#FFFFFF; --ligne:#F0E6D6; --vert:#2E9D4F;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow-x:hidden;max-width:100%;background:var(--fond);color:var(--texte);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body.enfant{-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer}
+.cache{display:none!important}
+svg.pic{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* ===== Espace d'Enrick ===== */
+#enfant{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto}
+#entete{display:flex;align-items:center;gap:12px;padding:12px 16px 6px}
+#logoBtn{width:48px;height:48px;border:none;background:none;padding:0;position:relative;flex:none}
+#logoBtn img{width:48px;height:48px;border-radius:12px;display:block;object-fit:cover}
+#logoBtn svg.anneau{position:absolute;inset:-4px;width:56px;height:56px;pointer-events:none}
+#prenom{font-size:24px;font-weight:700;flex:1;letter-spacing:.3px}
+#ecran{flex:1;overflow:auto;padding:6px 16px 16px}
+.carteMoment{background:color-mix(in srgb,var(--c) 16%,#fff);border-radius:24px;padding:16px;text-align:center;border:none;width:100%;display:block;
+  box-shadow:0 2px 10px rgba(0,0,0,.08);border-top:10px solid var(--c)}
+.carteMoment .visuel{width:100%;aspect-ratio:1/1;max-height:44vh;border-radius:18px;background:#fff;
+  color:var(--c);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:0 auto}
+.carteMoment .visuel img{width:100%;height:100%;object-fit:cover}
+.carteMoment .visuel svg.pic{width:62%;height:62%;stroke-width:1.3}
+.carteMoment .visuel .emo{font-size:min(40vw,190px);line-height:1}
+.carteMoment .titre{font-size:24px;font-weight:700;margin-top:12px;color:var(--texte);display:flex;align-items:center;justify-content:center;gap:10px}
+svg.hp{width:26px;height:26px;color:var(--gris);flex:none}
+.ligneApres{display:flex;gap:12px;align-items:stretch;margin-top:12px}
+.apres{flex:1;display:flex;align-items:center;gap:12px;border-radius:20px;padding:10px;background:var(--carte);border:none;text-align:left;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);border-left:8px solid var(--c);color:var(--texte)}
+.mini{width:64px;height:64px;border-radius:14px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.mini img{width:100%;height:100%;object-fit:cover}
+.mini svg.pic{width:66%;height:66%}
+.mini .emo{font-size:40px}
+.apres svg.fl{width:26px;height:26px;color:var(--gris);flex:none}
+.apres .petit{font-size:16px;font-weight:600}
+.apres .petit small{display:block;color:var(--gris);font-weight:500;font-size:13px}
+#btnFini{width:96px;border:none;border-radius:20px;background:var(--vert);color:#fff;font-size:17px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+#btnFini svg{width:44px;height:44px}
+#btnFini.fait{background:#A7C4B5}
+.liste{display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:14px;border-radius:18px;padding:10px;background:var(--carte);border:none;border-left:8px solid var(--c);text-align:left;width:100%;color:var(--texte);box-shadow:0 1px 5px rgba(0,0,0,.06)}
+.item .nom{font-size:18px;font-weight:600;flex:1}
+.item.passe{opacity:.45}
+.item.actuel{box-shadow:0 0 0 4px var(--or);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.item svg.coche{width:30px;height:30px;color:var(--vert)}
+#barre{display:flex;justify-content:space-around;gap:10px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 12px rgba(0,0,0,.08)}
+.nav{flex:1;border:none;border-radius:18px;padding:8px 4px 6px;color:var(--nc);background:color-mix(in srgb,var(--nc) 12%,#fff);display:flex;flex-direction:column;align-items:center;gap:3px}
+.nav svg{width:38px;height:38px}
+.nav small{font-size:13px;font-weight:600}
+.nav.actif{background:var(--nc);color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.nav .emoNav{font-size:34px;line-height:1}
+.dodos{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;border:none;border-radius:20px;padding:12px;background:color-mix(in srgb,#8E24AA 12%,#fff);border-left:8px solid #8E24AA;text-align:left;flex-wrap:wrap;color:var(--texte)}
+.dodos .lunes{font-size:30px;letter-spacing:2px;flex:1 1 100%}
+.dodos svg.fl{width:24px;height:24px;color:var(--gris)}
+.dodos .mini{margin-left:auto}
+.dodos .dodoTxt{font-size:20px;font-weight:700;display:flex;align-items:center;gap:6px;flex:1}
+.tacheJour{display:flex;align-items:center;gap:12px;width:100%;border:none;border-radius:20px;padding:14px 16px;margin:0 0 12px;background:#FF9100;color:#fff;font-size:22px;font-weight:800;box-shadow:0 4px 12px rgba(255,145,0,.35);text-align:left}
+.tacheJour span{flex:1}.tacheJour svg.fl{width:28px;height:28px;color:#fff}
+.tacheJour.bleu{background:#1E88E5;margin-top:12px;box-shadow:0 4px 12px rgba(30,136,229,.3)}
+.jours{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto}
+.jour{position:relative;display:flex;align-items:center;gap:14px;border:none;border-radius:18px;padding:10px;background:#fff;border-left:8px solid var(--c);text-align:left;color:var(--texte);box-shadow:0 1px 5px rgba(0,0,0,.08);overflow:hidden}
+.jour .jtxt{font-size:19px;font-weight:700;flex:1}.jour .jtxt small{display:block;font-size:13px;font-weight:500;color:var(--gris)}
+.jour.futur{opacity:.55}
+.jour.oubli{opacity:.7}
+.jour.auj{box-shadow:0 0 0 4px var(--or)}
+.jour.abarrer{box-shadow:0 0 0 4px #FF9100;animation:appel 1.4s infinite}
+@keyframes appel{50%{box-shadow:0 0 0 8px #FFD180}}
+.jour.cible{background:color-mix(in srgb,var(--c) 16%,#fff);border:3px solid var(--c);border-left-width:8px}
+.jour.cible .mini{width:84px;height:84px}
+.jour.fait{background:#FFF3E0}
+.jour svg.barre{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);pointer-events:none}
+.jour.anim svg.barre path{stroke-dasharray:140;stroke-dashoffset:140;animation:trait .9s forwards}
+@keyframes trait{to{stroke-dashoffset:0}}
+#faitOk{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:50}
+#faitOk div{width:150px;height:150px;border-radius:50%;background:var(--vert);color:#fff;display:flex;align-items:center;justify-content:center;animation:ok 1.3s forwards;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+#faitOk svg{width:84px;height:84px}
+@keyframes ok{0%{transform:scale(.5);opacity:0}25%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}
+
+/* ===== Fenêtres ===== */
+.voile{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:100;padding:16px}
+.fenetre{background:#fff;color:#1F2937;border-radius:18px;padding:20px;width:100%;max-width:440px;max-height:92vh;overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.fenetre h2{margin:0 0 10px;font-size:20px}
+.fenetre p{margin:6px 0 12px;line-height:1.45}
+input[type=text],input[type=password],input[type=time],input[type=date],select,textarea{
+  width:100%;font-size:17px;padding:10px 12px;border:2px solid #D1D5DB;border-radius:12px;font-family:inherit;background:#fff;color:#111}
+textarea{min-height:60px;resize:vertical}
+.boutons{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.btn{border:none;border-radius:12px;padding:11px 16px;font-size:16px;font-weight:700;background:#E5E7EB;color:#111}
+.btn.p{background:var(--nuit);color:#fff}
+.btn.d{background:#B42318;color:#fff}
+.btn.v{background:var(--vert);color:#fff}
+.btn.s{padding:7px 11px;font-size:14px}
+.btn:disabled{opacity:.4}
+.err{color:#B42318;font-weight:700;min-height:1.2em}
+.oeil{display:flex;gap:8px;align-items:center}
+.oeil input{flex:1}
+.codeVu{font-size:26px;font-weight:800;letter-spacing:2px;text-align:center;background:#F3F4F6;border-radius:12px;padding:12px;margin:8px 0;word-break:break-all}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:2px solid #D1D5DB;background:#fff;border-radius:999px;padding:8px 14px;font-weight:700;font-size:15px;color:#111}
+.seg button.on{background:var(--nuit);border-color:var(--nuit);color:#fff}
+.etape{border-left:4px solid var(--or);background:#FBF6E6;border-radius:0 12px 12px 0;padding:10px 14px;margin:10px 0;line-height:1.45}
+.etape p{margin:4px 0}
+.barreProg{height:8px;background:#E5E7EB;border-radius:99px;overflow:hidden;margin:6px 0}
+.barreProg div{height:100%;background:var(--or)}
+.meta{color:var(--gris);font-size:14px}
+
+/* ===== Espace administrateur ===== */
+#admin{--a-fond:#F3F1EC;--a-carte:#fff;--a-texte:#1F2937;--a-titre:#1F2A3A;--a-onglets:#E6E2D8;
+  min-height:100%;background:var(--a-fond);color:var(--a-texte);-webkit-user-select:text;user-select:text}
+#admin.sombre{--a-fond:#111827;--a-carte:#1F2937;--a-texte:#E5E7EB;--a-titre:#F3E7B5;--a-onglets:#0B1220}
+#admin .in{max-width:820px;margin:0 auto;padding-bottom:90px}
+#adminTete{position:sticky;top:0;z-index:10}
+#adminHaut{background:var(--nuit);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#adminHaut h1{font-size:18px;margin:0;flex:1}
+#chrono{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.15);padding:4px 10px;border-radius:10px;font-size:14px}
+#rechercheZone{background:var(--a-onglets);padding:0 12px 10px;position:relative}
+#recherche{width:100%;font-size:16px;padding:10px 12px;border:2px solid #D1D5DB;border-radius:12px;background:#fff;color:#111}
+#resultats{position:absolute;left:12px;right:12px;top:48px;background:#fff;color:#111;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-height:60vh;overflow:auto;z-index:20}
+#resultats button{display:block;width:100%;text-align:left;border:none;background:none;padding:12px 14px;font-size:15px;border-bottom:1px solid #F3F4F6;color:#111}
+#resultats button small{display:block;color:#6B7280}
+.flash{animation:flash 1.6s}
+@keyframes flash{0%,60%{background:#FFF59D}}
+#onglets{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:var(--a-onglets)}
+.onglet{border:none;background:var(--a-carte);border-radius:999px;padding:9px 14px;font-weight:700;font-size:15px;white-space:nowrap;color:var(--a-titre)}
+.onglet.actif{background:var(--nuit);color:#fff}
+#admin.sombre .onglet.actif{background:var(--or);color:#111}
+.section{padding:12px 14px}
+.section h2{font-size:20px;margin:8px 0 10px;color:var(--a-titre)}
+.section h3{font-size:17px;margin:18px 0 8px;color:var(--a-titre)}
+.aide{color:var(--gris);font-size:14px;line-height:1.45;margin:4px 0 10px}
+#admin.sombre .aide{color:#9CA3AF}
+.bloc{background:var(--a-carte);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.grille{display:grid;grid-template-columns:110px 1fr;gap:8px 10px;align-items:center}
+.grille label{font-weight:600;font-size:14px}
+.edHead{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none}
+.edHead::-webkit-details-marker{display:none}
+details[open] > .edHead{margin-bottom:12px}
+.edHead .mini{width:52px;height:52px}
+.edHead b{flex:1;font-size:16px}
+svg.chev{width:22px;height:22px;color:var(--gris)}
+.choixIcones{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.choixIcones button{border:2px solid #D1D5DB;background:#fff;border-radius:10px;width:46px;height:46px;padding:7px;color:#1F2A3A}
+.choixIcones button.on{border-color:var(--or);background:#FBF6E6}
+.choixIcones button.emo{font-size:22px;padding:0}
+.ligne{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input[type=color]{width:52px;height:40px;border:none;background:none;padding:0}
+.pastilles{display:flex;gap:6px;flex-wrap:wrap}
+.pastilles button{width:32px;height:32px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #D1D5DB}
+.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab td,.tab th{padding:6px 4px;border-bottom:1px solid #E5E7EB;text-align:left;vertical-align:top}
+#admin.sombre .tab td,#admin.sombre .tab th{border-color:#374151}
+.bandeau{background:#FEF3C7;color:#78350F;border:2px solid #F59E0B;border-radius:12px;padding:10px 12px;margin:10px 14px 0;font-size:15px}
+.bandeau.rouge{background:#FEE2E2;color:#7F1D1D;border-color:#B42318}
+.bandeau.ok{background:#DCFCE7;color:#14532D;border-color:#2F6F4F}
+#toasts{position:fixed;left:50%;bottom:130px;transform:translateX(-50%);z-index:200;width:max-content;max-width:90%}
+.toast{background:#111827;color:#fff;padding:12px 18px;border-radius:12px;font-size:15px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.toast small{display:block;opacity:.7;margin-top:4px}
+.switch{display:flex;align-items:center;gap:8px;font-weight:600;margin:4px 0}
+.switch input{width:22px;height:22px}
+ol,ul{padding-left:22px;line-height:1.5}
+details.acc{background:var(--a-carte);border-radius:16px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+details.acc>summary{padding:14px;font-weight:700;cursor:pointer;color:var(--a-titre)}
+details.acc>div{padding:0 14px 14px;overflow-wrap:anywhere;word-break:break-word}
+.bloc,.section,.fenetre{overflow-wrap:anywhere}
+#admin{overflow-x:hidden}
+#retourTest{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;display:flex;border-radius:999px;background:var(--or);color:#111;box-shadow:0 4px 14px rgba(0,0,0,.25);overflow:hidden}
+#retourAdmin{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:90;border:0;border-radius:999px;background:#00838F;color:#fff;font-weight:700;padding:12px 16px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#retourTest button{border:0;background:transparent;color:inherit;font-weight:700;padding:10px 14px;min-height:44px}
+#retourTest .x{border-left:1px solid rgba(0,0,0,.2);font-weight:400}
+</style>
+</head>
+<body class="enfant">
+
+<!-- ================= ESPACE D'ENRICK ================= -->
+<div id="enfant">
+  <div id="entete">
+    <button id="logoBtn" aria-label="Logo">
+      <img id="logoImg" alt="">
+      <svg class="anneau" viewBox="0 0 56 56"><circle id="anneau" cx="28" cy="28" r="25" fill="none" stroke="#C9A227" stroke-width="4" stroke-dasharray="158" stroke-dashoffset="158" stroke-linecap="round" transform="rotate(-90 28 28)"/></svg>
+    </button>
+    <div id="prenom"></div>
+  </div>
+  <div id="ecran"></div>
+  <div id="barre">
+    <button class="nav" data-ecran="maintenant" style="--nc:#FB8C00"><span class="emoNav">☀️</span><small>Maintenant</small></button>
+    <button class="nav" data-ecran="journee" style="--nc:#1E88E5"><span class="emoNav">📋</span><small>Ma journée</small></button>
+    <button class="nav" data-ecran="demain" style="--nc:#8E24AA"><span class="emoNav">🌙</span><small>Demain</small></button>
+  </div>
+</div>
+
+<!-- ================= ESPACE ADULTES ================= -->
+<div id="admin" class="cache"><div class="in">
+  <div id="adminTete"><div id="adminHaut">
+    <h1>🔒 Administrateur</h1>
+    <span id="chrono">⏱ 00:00:00</span>
+    <button class="btn s" id="btnQuitter">↩ <span class="prenomTxt"></span></button>
+  </div>
+  <div id="onglets">
+    <button class="onglet" data-o="journee">🕐 Journées</button>
+    <button class="onglet" data-o="demain">🌙 Demain</button>
+    <button class="onglet" data-o="test">🧪 Test</button>
+    <button class="onglet" data-o="reglages">⚙️ Paramètres</button>
+    <button class="onglet" data-o="sauvegarde">💾 Sauvegarde</button>
+    <button class="onglet" data-o="aide">📌 Aide-mémoire</button>
+    <button class="onglet" data-o="journal">📖 Journal</button>
+  </div>
+  <div id="rechercheZone"><input type="search" id="recherche" placeholder="🔎 Rechercher : vitesse, code, photo, dodos, vacances…" autocomplete="off"><div id="resultats" class="cache"></div></div></div>
+  <div id="bandeaux"></div>
+  <div id="contenuAdmin"></div>
+</div></div>
+
+<div id="retourTest" class="cache"><button id="rtGo">🧪 Retour au test</button><button class="x" id="rtX" aria-label="Cacher le bouton du test">✕</button></div>
+<div id="toasts"></div>
+<button id="retourAdmin" class="cache">↩ Revenir à l'administrateur</button>
+<input type="file" id="fichierPhoto" accept="image/*" class="cache">
+<input type="file" id="fichierSauv" accept=".json,application/json" class="cache">
+
+<script>
+"use strict";
+/* =========================================================
+   Carnet d'Enrick – V7 (GIF animés, logo personnalisé, photos de « Demain ») – fichier unique, hors ligne
+   Données : localStorage du navigateur (même clé que la V2 : les réglages sont gardés)
+   ========================================================= */
+const VERSION = "V7";
+const DATE_VERSION = "06/12/2026";
+const CLE = "carnetEnrick_adulte";
+const CLE_V1 = "carnetEnrick_donnees";
+const FICHIER = "Carnet_Enrick";
+
+/* ---------- Historique des versions (règle commune) ---------- */
+const HISTORIQUE = [
+  {v:"V7", d:"08/12/2026", n:[
+    "🎞️ Les GIF animés restent animés (jusqu'à 1,2 Mo chacun). Les photos sont toujours réduites pour ne pas remplir la mémoire.",
+    "Logo personnalisé : Paramètres › Logo du carnet, une photo ou un GIF à la place du soleil, avec « Revenir au logo d'origine ».",
+    "Icônes de l'application (icone-192.png et icone-512.png) téléchargeables à partir du logo, pour la mise en ligne.",
+    "« Demain » : si le type de journée n'a pas de photo, le carnet prend celle du moment qui porte son nom (ex. « Partir aux Petites Tables »). Un message l'explique dans l'onglet Demain."]},
+  {v:"V6", d:"07/12/2026", n:[
+    "🖍️ Jours à barrer corrigés : la file existe aussi le matin du retour aux Petites Tables (il barre le dernier jour à la maison). En V5, un jour de Petites Tables, rien ne s'affichait.",
+    "👁 Aperçu avec un exemple (onglet Demain) : pour voir et tester la file et le bandeau du matin n'importe quel jour, sans rien enregistrer.",
+    "Interrupteurs « Jours à barrer » et « Bandeau du matin » aussi dans Paramètres, Écran d'Enrick.",
+    "Phrase du matin du retour modifiable (« Aujourd'hui, tu retournes aux Petites Tables ! »).",
+    "Affichage toujours centré : plus de décalage dans l'aide-mémoire « Mettre le carnet en ligne », ni depuis la recherche."]},
+  {v:"V5", d:"06/12/2026", n:[
+    "🏖️ Vacances : ajouter une période « du… au… » en une seule fois. Les jours qui se suivent s'affichent en une seule ligne, retirée d'un toucher.",
+    "🖍️ Jours à barrer : pendant le week-end et les vacances, une file de jours en colonne jusqu'au retour aux Petites Tables. Enrick touche le jour d'hier : il est barré en orange fluo et la voix dit combien de dodos il reste.",
+    "Rappel « Barre le jour d'hier » en haut de « Maintenant » tant que ce n'est pas fait. Le tout s'affiche ou se masque dans l'onglet Demain.",
+    "🌐 Aide-mémoire : comment mettre le carnet en ligne (GitHub Pages) et l'installer comme une application."]},
+  {v:"V4", d:"06/12/2026", n:[
+    "🌙 Phrases du compteur de dodos modifiables (onglet Demain) : une phrase pour 1 dodo, une pour plusieurs, avec X à la place du nombre.",
+    "Nouvelle phrase par défaut : « Tu dors encore 3 fois, et après tu vas aux Petites Tables. »",
+    "Trois modèles tout prêts et des boutons 🔊 pour écouter les phrases."]},
+  {v:"V3", d:"06/12/2026", n:[
+    "Couleurs vives et émojis simples à la place des pictogrammes au trait. Plus d'horloge.",
+    "🌙 Compteur de dodos : sur l'écran « Demain », des lunes et une phrase lue (« Encore 2 dodos avant les Petites Tables »). Réglable dans l'onglet Demain.",
+    "Écran d'Enrick plus léger : « Maintenant » et « Demain » seulement. « Ma journée » peut revenir (Paramètres), avec le nombre d'étapes passées et suivantes à montrer.",
+    "Vitesse de la voix d'Enrick : Lente, Normale ou Rapide (Paramètres).",
+    "Le carnet s'ouvre tout seul dès que le bon code est tapé. Indice du code, modifiable dans Paramètres.",
+    "🔎 Barre de recherche dans l'espace administrateur : elle ouvre directement le bon réglage.",
+    "Fiche de test : « 👁 Voir dans le carnet » ouvre directement l'écran à tester, puis « 🧪 Retour au test ».",
+    "« Administrateur » à la place de « Adultes ». Les réglages et le code de la V2 sont gardés."]},
+  {v:"V2", d:"06/12/2026", n:[
+    "Style plus adulte : couleurs sobres, pictogrammes au trait, horloge à aiguilles en haut, plus d'animation « enfantine ».",
+    "Choix de l'image de chaque moment : pictogramme sobre, émoji ou vraie photo.",
+    "🧪 Fiche de test intégrée : lue à voix haute étape par étape, « ✓ Ça marche » ou « ✗ Problème », une remarque par étape, « Copier mes remarques ».",
+    "Le rappel du test revient à chaque entrée dans l'espace administrateur tant que tout n'est pas testé.",
+    "Code : bouton 👁 pour voir ce qu'on tape, le code est montré une fois pour le noter, « Vérifier mon code » dans Paramètres.",
+    "Paramètres : réinitialiser le code de la V1 si on l'a oublié (protégé par le code de la V2).",
+    "Historique des versions dans Paramètres, thème clair ou sombre pour l'espace administrateur.",
+    "Messages à l'écran : 6 secondes au moins, un toucher les ferme. Chronomètre arrêté après 30 minutes sans activité.",
+    "Prêt pour la mise en ligne (manifest, service worker) quand on le décidera."]},
+  {v:"V1", d:"05/12/2026", n:[
+    "Espace d'Enrick sans code : Maintenant, Ma journée, Demain, lecture à voix haute, bouton « C'est fait ».",
+    "Espace administrateur protégé par un code (appui de 3 secondes sur le logo) : tout est modifiable.",
+    "Sauvegarde et restauration, journal des ouvertures, aide-mémoire."]}
+];
+
+/* ---------- Fiche de test de la version (règle commune) ---------- */
+const TESTS = {
+  V7: [
+    {k:"GIF animé", t:"Onglet Journées : ouvre un moment, « Ajouter la photo » et choisis un GIF. Le message dit « GIF animé enregistré ». Côté Enrick, l'image bouge.", aller:{onglet:"journee", ancre:"secMoments"}},
+    {k:"GIF trop lourd", t:"Si tu as un GIF de plus de 1,2 Mo : le carnet le refuse avec un message clair. Sinon, passe cette étape."},
+    {k:"Photo de Demain", t:"Écran Demain, un jour avant les Petites Tables : c'est ta photo qui s'affiche (celle du type « Petites Tables », ou à défaut celle du moment « Partir aux Petites Tables »), plus l'assiette.", aller:{enfant:"demain"}},
+    {k:"Message de l'onglet Demain", t:"Onglet Demain, Les types de journée : ouvre « Petites Tables ». Sans photo, une phrase dit quelle photo est utilisée.", aller:{onglet:"demain", ancre:"secTypes"}},
+    {k:"Logo personnalisé", t:"Paramètres, Logo du carnet : « Mettre une photo » et choisis une photo ou un GIF. Côté Enrick, le logo en haut à gauche change, et l'appui de 3 secondes marche toujours.", aller:{onglet:"reglages", ancre:"secLogo"}},
+    {k:"Logo d'origine", t:"« Revenir au logo d'origine » remet le soleil. Remets ensuite ta photo si tu préfères.", aller:{onglet:"reglages", ancre:"secLogo"}},
+    {k:"Icônes", t:"Touche « icone-512.png » : le fichier est téléchargé avec ton logo. Il servira pour l'application en ligne.", aller:{onglet:"reglages", ancre:"secLogo"}},
+    {k:"Recherche", t:"Tape « logo », puis « gif » dans la recherche : chaque résultat ouvre le bon endroit."}
+  ],
+  V6: [
+    {k:"Interrupteur", t:"Paramètres, Écran d'Enrick : les cases « Jours à barrer » et « Bandeau du matin » sont là. Décoche puis recoche « Jours à barrer » : un message le confirme.", aller:{onglet:"reglages", ancre:"secEcran"}},
+    {k:"Aperçu de la file", t:"La file d'exemple s'ouvre : 2 jours passés, aujourd'hui, demain, et les Petites Tables tout en bas. Le jour d'hier clignote en orange.", aller:{enfant:"jours", demo:true}},
+    {k:"Barrer hier", t:"Dans l'aperçu, touche le jour d'hier : une croix orange fluo se dessine, la voix dit « Bravo, c'est barré » et le nombre de dodos.", aller:{enfant:"jours", demo:true}},
+    {k:"Bandeau du matin", t:"L'écran Maintenant d'exemple montre en haut le bandeau orange « Barre le jour d'hier ». Touche-le : la file s'ouvre.", aller:{enfant:"maintenant", demo:true}},
+    {k:"Masquer", t:"Paramètres : décoche « Bandeau du matin », puis touche « 👁 Voir dans le carnet » de l'étape précédente : le bandeau n'apparaît plus. Recoche ensuite.", aller:{onglet:"reglages", ancre:"secEcran"}},
+    {k:"Phrase du retour", t:"Onglet Demain, Jours à barrer : la phrase « Le matin du retour » est modifiable.", aller:{onglet:"demain", ancre:"secJoursBarrer"}},
+    {k:"Vrai week-end", t:"Le prochain samedi, dimanche ou lundi matin : vérifie que le bandeau apparaît vraiment côté Enrick et qu'il barre la veille. Tu peux revenir sur cette étape plus tard."},
+    {k:"Centrage mise en ligne", t:"Aide-mémoire, « Mettre le carnet en ligne » : le texte reste centré, rien ne dépasse sur le côté.", aller:{onglet:"aide", ancre:"aide-enligne"}},
+    {k:"Centrage recherche", t:"Tape « en ligne » dans la recherche et touche le résultat : la partie s'ouvre, centrée, sans décalage."}
+  ],
+  V5: [
+    {k:"Période de vacances", t:"Onglet Demain, Jours exceptionnels : mets « Du » aujourd'hui et « Au » dans 5 jours, « Maison (week-end) », puis « Ajouter la période ». Une seule ligne « Du… au… (6 jours) » apparaît.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Retirer la période", t:"Touche 🗑 sur la ligne de la période : tous ses jours sont retirés d'un coup. Remets-la ensuite pour les étapes suivantes.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Réglage des jours à barrer", t:"Onglet Demain, Jours à barrer : les deux cases (afficher, rappel du matin) sont cochées. Le nombre de jours de la file est indiqué.", aller:{onglet:"demain", ancre:"secJoursBarrer"}},
+    {k:"File des jours", t:"Écran Demain : touche « Mes jours à la maison » ou « Barre le jour d'hier ». Les jours sont en une seule colonne, du haut vers le bas, avec « Aujourd'hui » entouré de doré et les Petites Tables tout en bas.", aller:{enfant:"demain"}},
+    {k:"Barrer hier", t:"Si hier était un jour à la maison : il clignote en orange. Touche-le : une croix orange fluo se dessine, et la voix dit « Bravo, c'est barré » et le nombre de dodos qui restent. Sinon, passe cette étape.", aller:{enfant:"jours"}},
+    {k:"Autres jours", t:"Touche aujourd'hui, un jour à venir et les Petites Tables : la voix explique à chaque fois (demain matin, pas encore, nombre de dodos).", aller:{enfant:"jours"}},
+    {k:"Rappel du matin", t:"Écran Maintenant, quand hier n'est pas encore barré : un bandeau orange « Barre le jour d'hier » est en haut et ouvre la file. Il disparaît une fois le jour barré.", aller:{enfant:"maintenant"}},
+    {k:"Masquer", t:"Décoche « Afficher les jours à barrer » : le bouton et le bandeau disparaissent côté Enrick. Recoche-le ensuite.", aller:{onglet:"demain", ancre:"secJoursBarrer"}},
+    {k:"Mise en ligne", t:"Aide-mémoire, partie « Mettre le carnet en ligne » : les étapes GitHub Pages sont claires pour toi ?", aller:{onglet:"aide", ancre:"aide-enligne"}},
+    {k:"Recherche", t:"Tape « vacances », puis « barrer », puis « en ligne » dans la recherche : chaque résultat ouvre le bon endroit."}
+  ],
+  V4: [
+    {k:"Nouvelle phrase", t:"Écran Demain : touche les lunes. La voix dit « Tu dors encore … fois, et après tu vas aux Petites Tables », ou la phrase pour 1 dodo la veille des Petites Tables.", aller:{enfant:"demain"}},
+    {k:"Modifier la phrase", t:"Onglet Demain, Phrases dites à voix haute : change la phrase « Plusieurs dodos » en gardant X, puis touche « 🔊 Écouter 3 dodos ». Le X est remplacé par 3.", aller:{onglet:"demain", ancre:"secDodoPhrase"}},
+    {k:"Phrase pour 1 dodo", t:"Change la phrase « 1 dodo », puis touche « 🔊 Écouter 1 dodo ».", aller:{onglet:"demain", ancre:"secDodoPhrase"}},
+    {k:"Modèles", t:"Touche un des modèles tout prêts : les deux phrases changent, et tu peux encore les modifier.", aller:{onglet:"demain", ancre:"secDodoPhrase"}},
+    {k:"Oubli du X", t:"Écris une phrase « Plusieurs dodos » sans X : le carnet prévient que le nombre ne sera pas dit. Remets ensuite X.", aller:{onglet:"demain", ancre:"secDodoPhrase"}},
+    {k:"Recherche", t:"Tape « phrase dodo » dans la barre de recherche : le résultat ouvre directement les phrases des dodos."},
+    {k:"Réglages gardés", t:"Ton code, tes réglages et tes photos de la V3 sont toujours là."}
+  ],
+  V3: [
+    {k:"Réglages gardés", t:"Si la V2 était sur ce téléphone : le code de la V2 marche toujours, et tes changements de la V2 sont encore là, avec des couleurs vives."},
+    {k:"Ouverture automatique", t:"Reviens au carnet d'Enrick, appuie 3 secondes sur le logo, puis tape ton code : l'espace s'ouvre tout seul, sans toucher « Entrer ».", aller:{enfant:"maintenant"}},
+    {k:"Indice du code", t:"Paramètres, Indice du code : écris un indice. Il apparaît ensuite dans la fenêtre du code.", aller:{onglet:"reglages", ancre:"secIndice"}},
+    {k:"Mot Administrateur", t:"En haut de cet espace, il est écrit « 🔒 Administrateur »."},
+    {k:"Couleurs et émojis", t:"Écran Maintenant : plus d'horloge, des couleurs vives, des émojis faciles à reconnaître. Seulement deux boutons en bas : Maintenant et Demain.", aller:{enfant:"maintenant"}},
+    {k:"Maintenant", t:"Touche la grande image, puis « Après » : les phrases sont lues. Le bouton « Fait » dit « C'est noté ».", aller:{enfant:"maintenant"}},
+    {k:"Demain et dodos", t:"Écran Demain : sous la phrase de demain, des lunes montrent le nombre de dodos avant les Petites Tables. Touche les lunes : la phrase est lue.", aller:{enfant:"demain"}},
+    {k:"Réglage des dodos", t:"Onglet Demain, Compteur de dodos : tu peux l'afficher aussi sous Maintenant, choisir le lieu et le nom dit à voix haute.", aller:{onglet:"demain", ancre:"secDodos"}},
+    {k:"Ma journée", t:"Paramètres, Écran d'Enrick : coche « Montrer le bouton Ma journée », choisis le nombre d'étapes passées et suivantes, puis regarde côté Enrick.", aller:{onglet:"reglages", ancre:"secEcran"}},
+    {k:"Vitesse de la voix", t:"Paramètres, Voix : touche Lente, Normale puis Rapide. La phrase de test est lue à chaque vitesse.", aller:{onglet:"reglages", ancre:"secVoix"}},
+    {k:"Recherche", t:"Tape « vitesse », puis « vacances », puis « dodo » dans la barre de recherche en haut. Toucher un résultat ouvre le bon endroit, surligné en jaune."},
+    {k:"Voir dans le carnet", t:"Pendant ce test, « 👁 Voir dans le carnet » a ouvert directement l'écran à tester, et « 🧪 Retour au test » t'a ramenée ici."},
+    {k:"Émojis des moments", t:"Onglet Journées : ouvre un moment, choisis un autre émoji dans la liste et une couleur vive. Vérifie côté Enrick.", aller:{onglet:"journee", ancre:"secMoments"}}
+  ]
+};
+
+/* ---------- Pictogrammes au trait (24 × 24) ---------- */
+const PICTOS = {
+  reveil:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M4 4.5 6.5 2.5M20 4.5 17.5 2.5M7 20l-1.5 2M17 20l1.5 2"/>',
+  douche:'<path d="M5 21V9a5 5 0 0 1 10 0"/><path d="M11 9h8"/><path d="M13 13v1M16 13v1M19 13v1M14.5 17v1M17.5 17v1M16 21v.5"/>',
+  bol:'<path d="M3 11h18a9 9 0 0 1-18 0z"/><path d="M8 3c0 2 1.5 2 1.5 4M13 3c0 2 1.5 2 1.5 4"/>',
+  tasse:'<path d="M4 9h12v5a6 6 0 0 1-12 0z"/><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16M8 3v3M12 3v3"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 18v3M17 18v3"/><circle cx="8" cy="14.5" r="1"/><circle cx="16" cy="14.5" r="1"/>',
+  marche:'<circle cx="13" cy="4" r="2"/><path d="M13 7l-2 6 3 3v5M11 13l-3 2.5V19M13 9l4 2"/>',
+  maison:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  table:'<path d="M3 9h18M5 9v11M19 9v11M8 9V5h8v4"/>',
+  couverts:'<path d="M7 3v18M5 3v5a2 2 0 0 0 4 0V3"/><path d="M17 21V3c-2 0-3.5 2.5-3.5 6s1.5 4 3.5 4"/>',
+  pomme:'<path d="M12 7.5C10.5 5.5 5 5.5 5 11c0 4 3 9 5 9 1 0 1.3-.5 2-.5s1 .5 2 .5c2 0 5-5 5-9 0-5.5-5.5-5.5-7-3.5z"/><path d="M12 7.5c0-2 1-3.5 3-4.5"/>',
+  sieste:'<path d="M3 17h18M3 17v-5M21 17v-3a3 3 0 0 0-3-3h-8v6"/><circle cx="6.5" cy="12.5" r="1.5"/><path d="M14 3h4l-4 4h4"/>',
+  soleil:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  lune:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  dents:'<path d="M4 20 14 10"/><path d="M14 10l1-6 5 5-6 1z"/><path d="M16 6l2 2"/>',
+  lit:'<path d="M3 19V6M3 15h18v4M21 15v-2a3 3 0 0 0-3-3h-8v5"/><circle cx="6.5" cy="11.5" r="1.8"/>',
+  habits:'<path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3c0 2-1.5 3-4 3S8 5 8 3z"/>',
+  tele:'<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  musique:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+  telephone:'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>',
+  ballon:'<circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 4.5h-5L8 10z"/>',
+  voiture:'<path d="M3 16v-4l2-5h14l2 5v4z"/><circle cx="7" cy="16.5" r="2"/><circle cx="17" cy="16.5" r="2"/><path d="M3 12h18"/>',
+  courses:'<path d="M3 4h2l2.5 11h11L21 7H6.5"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/>',
+  famille:'<circle cx="8" cy="7" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 21v-2a6 6 0 0 1 12 0v2M14 21v-1.5a4 4 0 0 1 8 0V21"/>',
+  coeur:'<path d="M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.5A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z"/>',
+  etoile:'<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6L12 16.8 6.6 19.6l1.1-6L3.2 9.4l6.1-.8z"/>',
+  check:'<path d="M5 12.5 10 17.5 19.5 7"/>'
+};
+const svgPic = (k, cls="pic") => '<svg class="'+cls+'" viewBox="0 0 24 24">'+(PICTOS[k]||PICTOS.etoile)+'</svg>';
+const HP = '<svg class="pic hp" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>';
+const FLECHE = '<svg class="pic fl" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const CHEV = '<svg class="pic chev" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+const COULEURS = ["#FB8C00","#03A9F4","#F4511E","#43A047","#E91E63","#8E24AA","#3949AB","#00ACC1","#FDD835","#7CB342"];
+/* Passage de la V2 à la V3 : couleurs sobres -> couleurs vives, pictogrammes au trait -> émojis */
+const COUL_V2 = {"#B8862B":"#FB8C00","#3C7A9E":"#03A9F4","#B5643C":"#F4511E","#2F6F6A":"#43A047","#5B6B3A":"#7CB342","#7A4E7A":"#E91E63","#34495E":"#3949AB","#8B3A3A":"#E53935","#4F6D8A":"#00ACC1","#6B5B95":"#8E24AA"};
+const PICTO_EMO = {reveil:"⏰",douche:"🚿",bol:"🥣",tasse:"☕",bus:"🚌",marche:"🚶",maison:"🏠",table:"🍽️",couverts:"🍽️",pomme:"🍪",sieste:"😴",soleil:"🌤️",lune:"🌙",dents:"🪥",lit:"🛏️",habits:"👕",tele:"📺",musique:"🎵",telephone:"📱",ballon:"⚽",voiture:"🚗",courses:"🛒",famille:"👨‍👩‍👦",coeur:"❤️",etoile:"⭐"};
+
+/* ---------- Logo sobre (SVG intégré) ---------- */
+const LOGO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8F00"/><stop offset="1" stop-color="#FFC107"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#ciel)"/>
+<g stroke="#fff" stroke-width="24" stroke-linecap="round">
+<line x1="256" y1="70" x2="256" y2="118"/><line x1="112" y1="132" x2="144" y2="164"/><line x1="400" y1="132" x2="368" y2="164"/><line x1="62" y1="282" x2="106" y2="282"/><line x1="406" y1="282" x2="450" y2="282"/></g>
+<path d="M150 300a106 106 0 0 1 212 0z" fill="#fff"/>
+<path d="M0 300H512V400Q512 512 400 512H112Q0 512 0 400Z" fill="#00ACC1"/>
+<path d="M90 362q40-20 80 0t80 0 80 0 80 0M150 426q36-18 72 0t72 0 72 0" fill="none" stroke="#B2EBF2" stroke-width="16" stroke-linecap="round"/>
+</svg>`;
+const LOGO_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_SVG);
+
+/* ---------- Données par défaut ---------- */
+let compteurId = 0;
+function nid(){ return "m" + Date.now().toString(36) + (compteurId++).toString(36); }
+function M(heure, nom, phrase, emoji, couleur){ return {id:nid(), heure, nom, phrase, picto:"", emoji, couleur, photo:null}; }
+
+function donneesParDefaut(){
+  return {
+    version: VERSION,
+    carnetNom: "Ma journée",
+    enfant: "",
+    codeHash: null,
+    indice: "",
+    ecran: {journee:false, avant:0, apres:1},
+    dodos: {actif:true, type:"pt", texte:"l'association", surMaintenant:false},
+    migreV3: true,
+    logo: null,   // photo personnalisée du logo (sinon logo d'origine)
+    calendrier: {actif:true, rappelMatin:true},
+    barres: {},   // "AAAA-MM-JJ" : true, jours barrés par Enrick
+    admins: [],
+    voix: {active:true, auto:true, vitesse:0.9},
+    vitesseTest: "normale",
+    boutonFini: true,
+    theme: "clair",
+    jours: {0:"maison",1:"pt",2:"pt",3:"pt",4:"pt",5:"pt",6:"maison"}, // 0 = dimanche
+    types: [
+      {id:"pt", nom:"Association", phraseDemain:"Demain, tu vas à l'association.", picto:"", emoji:"🍽️", couleur:"#F4511E", photo:null, programme:"semaine"},
+      {id:"maison", nom:"Maison (week-end)", phraseDemain:"Demain, tu restes à la maison, c'est le week-end.", picto:"", emoji:"🏠", couleur:"#43A047", photo:null, programme:"weekend"}
+    ],
+    exceptions: {},
+    programmes: {
+      semaine: [
+        M("06:30","Se réveiller","Bonjour. C'est l'heure de te lever.","⏰","#FB8C00"),
+        M("06:45","Se doucher","C'est l'heure de la douche.","🚿","#03A9F4"),
+        M("07:15","Petit déjeuner","C'est l'heure du petit déjeuner.","🥣","#F4511E"),
+        M("08:00","Partir à l'association","On part à l'association.","🚌","#E53935"),
+        M("14:30","Rentrer à la maison","Tu sors de l'association, on rentre à la maison.","🏠","#43A047"),
+        M("15:00","Prendre sa douche","C'est l'heure de la douche.","🚿","#03A9F4"),
+        M("15:30","Goûter","C'est l'heure du goûter.","🍪","#E91E63"),
+        M("16:00","Sieste","C'est l'heure de te reposer.","😴","#8E24AA"),
+        M("17:00","Fin de la sieste","La sieste est finie, tu te lèves.","🌤️","#FDD835"),
+        M("19:00","Dîner","C'est l'heure du dîner.","🍽️","#F4511E"),
+        M("19:45","Se brosser les dents","C'est l'heure de te brosser les dents.","🪥","#00ACC1"),
+        M("20:30","Aller se coucher","C'est l'heure d'aller te coucher. Bonne nuit.","🛏️","#3949AB")
+      ],
+      weekend: [
+        M("08:00","Se réveiller","Bonjour. C'est l'heure de te lever.","⏰","#FB8C00"),
+        M("08:15","Se doucher","C'est l'heure de la douche.","🚿","#03A9F4"),
+        M("08:45","Petit déjeuner","C'est l'heure du petit déjeuner.","🥣","#F4511E"),
+        M("09:30","À la maison","Aujourd'hui, tu restes à la maison.","🏠","#43A047"),
+        M("12:30","Déjeuner","C'est l'heure du déjeuner.","🍛","#F4511E"),
+        M("15:00","Prendre sa douche","C'est l'heure de la douche.","🚿","#03A9F4"),
+        M("15:30","Goûter","C'est l'heure du goûter.","🍪","#E91E63"),
+        M("16:00","Sieste","C'est l'heure de te reposer.","😴","#8E24AA"),
+        M("17:00","Fin de la sieste","La sieste est finie, tu te lèves.","🌤️","#FDD835"),
+        M("19:00","Dîner","C'est l'heure du dîner.","🍽️","#F4511E"),
+        M("19:45","Se brosser les dents","C'est l'heure de te brosser les dents.","🪥","#00ACC1"),
+        M("20:30","Aller se coucher","C'est l'heure d'aller te coucher. Bonne nuit.","🛏️","#3949AB")
+      ]
+    },
+    faits: {},
+    journal: [],
+    tests: {},          // {V2:{i, notes:{n:{r,note}}, fini, cache}}
+    vueVersion: "",     // dernière version dont l'historique a été montré
+    derniereSauvegarde: null,
+    derniereRestauration: null,
+    ui: {aide:{}},
+    creeLe: new Date().toISOString()
+  };
+}
+
+/* ---------- Stockage ---------- */
+let D;
+function charger(){
+  try{ const t = localStorage.getItem(CLE); D = t ? JSON.parse(t) : donneesParDefaut(); }
+  catch(e){ D = donneesParDefaut(); }
+  completer();
+}
+function completer(){
+  const aMigrer = D.migreV3 === undefined; // données venues de la V2
+  const def = donneesParDefaut();
+  for(const k in def){ if(D[k] === undefined) D[k] = def[k]; }
+  if(!D.ui.aide) D.ui.aide = {};
+  if(aMigrer){ // données venues de la V2
+    const fix = o=>{ if(!o.photo && !o.emoji) o.emoji = PICTO_EMO[o.picto] || "⭐"; if(COUL_V2[o.couleur]) o.couleur = COUL_V2[o.couleur]; };
+    Object.values(D.programmes||{}).forEach(L=>L.forEach(fix)); (D.types||[]).forEach(fix);
+    D.migreV3 = true; sauver();
+  }
+}
+function sauver(){
+  try{ localStorage.setItem(CLE, JSON.stringify(D)); return true; }
+  catch(e){ toast("⚠️ Mémoire pleine : retirez une photo ou faites une sauvegarde."); return false; }
+}
+
+/* ---------- Outils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+function cleJour(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function dateFr(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
+function heureFr(d){ return pad(d.getHours())+"h"+pad(d.getMinutes()); }
+function duree(s){ s=Math.max(0,Math.round(s)); return pad(Math.floor(s/3600))+":"+pad(Math.floor(s%3600/60))+":"+pad(s%60); }
+function dureeHM(s){ s=Math.round(s/60); return Math.floor(s/60)+" h "+pad(s%60); }
+const JOURS = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+
+/* Messages : 6 s minimum, un toucher les ferme, l'un après l'autre */
+const fileToasts = []; let toastEnCours = null;
+function toast(msg){ fileToasts.push(msg); if(!toastEnCours) toastSuivant(); }
+function toastSuivant(){
+  const msg = fileToasts.shift(); const zone = $("#toasts");
+  if(!msg){ toastEnCours=null; zone.innerHTML=""; return; }
+  const t=document.createElement("div"); t.className="toast";
+  t.innerHTML = esc(msg) + (fileToasts.length ? '<small>▸ '+fileToasts.length+' autre'+(fileToasts.length>1?'s':'')+' message'+(fileToasts.length>1?'s':'')+' ensuite</small>' : '');
+  zone.innerHTML=""; zone.appendChild(t);
+  const fin = ()=>{ clearTimeout(toastEnCours); toastSuivant(); };
+  t.onclick = fin;
+  toastEnCours = setTimeout(fin, Math.max(6000, msg.length*80));
+}
+function fenetre(html){ const v=document.createElement("div"); v.className="voile"; v.innerHTML='<div class="fenetre">'+html+'</div>'; document.body.appendChild(v); return v; }
+function fermerFenetres(){ document.querySelectorAll(".voile").forEach(v=>v.remove()); }
+function demander(msg, ok="Oui", danger=false){
+  return new Promise(res=>{
+    const v = fenetre('<p>'+msg+'</p><div class="boutons"><button class="btn" data-r="0">Annuler</button><button class="btn '+(danger?'d':'p')+'" data-r="1">'+esc(ok)+'</button></div>');
+    v.addEventListener("click", e=>{ const r=e.target.dataset.r; if(r!==undefined){ v.remove(); res(r==="1"); } });
+  });
+}
+function champCode(id, ph){ return '<div class="oeil"><input type="password" id="'+id+'" placeholder="'+esc(ph)+'" autocomplete="off"><button type="button" class="btn s" data-oeil="'+id+'" aria-label="Afficher le code">👁</button></div>'; }
+function brancherOeil(racine){
+  racine.querySelectorAll("[data-oeil]").forEach(b=>b.onclick=()=>{ const i=racine.querySelector("#"+b.dataset.oeil); i.type = i.type==="password" ? "text" : "password"; b.textContent = i.type==="password" ? "👁" : "🙈"; });
+}
+async function hacher(txt){
+  const s = "carnet-enrick|" + txt.trim();
+  if(window.crypto && crypto.subtle){
+    try{
+      const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+      return "s:" + [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("");
+    }catch(e){}
+  }
+  let h1=0xdeadbeef, h2=0x41c6ce57;
+  for(let i=0;i<s.length;i++){ const c=s.charCodeAt(i); h1=Math.imul(h1^c,2654435761); h2=Math.imul(h2^c,1597334677); }
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);
+  h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return "f:" + (h2>>>0).toString(16) + (h1>>>0).toString(16);
+}
+async function verifierCode(txt){ return !!D.codeHash && (await hacher(txt)) === D.codeHash; }
+
+/* ---------- Voix ---------- */
+let voixFr = null;
+function choisirVoix(){
+  if(!("speechSynthesis" in window)) return;
+  const v = speechSynthesis.getVoices();
+  voixFr = v.find(x=>/fr[-_]FR/i.test(x.lang)) || v.find(x=>/^fr/i.test(x.lang)) || null;
+}
+if("speechSynthesis" in window){ choisirVoix(); speechSynthesis.onvoiceschanged = choisirVoix; }
+function dire(txt, force=false, vitesse){
+  if(!txt || !("speechSynthesis" in window)) return;
+  if(!D.voix.active && !force) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(txt);
+  u.lang = "fr-FR"; if(voixFr) u.voice = voixFr;
+  u.rate = vitesse || D.voix.vitesse || 0.9;
+  speechSynthesis.speak(u);
+}
+function taire(){ if(window.speechSynthesis) speechSynthesis.cancel(); }
+
+/* ---------- Logique de la journée ---------- */
+function typeDuJour(d){
+  const id = D.exceptions[cleJour(d)] || D.jours[d.getDay()];
+  return D.types.find(t=>t.id===id) || D.types[0];
+}
+function momentsDuJour(d){
+  const t = typeDuJour(d);
+  return [...(D.programmes[t.programme] || D.programmes.semaine || [])].sort((a,b)=>a.heure.localeCompare(b.heure));
+}
+function indexActuel(liste, d){
+  const hm = pad(d.getHours())+":"+pad(d.getMinutes()); let idx = -1;
+  liste.forEach((m,i)=>{ if(m.heure<=hm) idx=i; });
+  return idx;
+}
+function visuel(o, cls){
+  if(o.photo) return '<div class="'+cls+'"><img src="'+o.photo+'" alt=""></div>';
+  if(o.emoji) return '<div class="'+cls+'"><span class="emo">'+esc(o.emoji)+'</span></div>';
+  return '<div class="'+cls+'">'+svgPic(o.picto)+'</div>';
+}
+/* V7 : un type de journée sans photo prend la photo d'un moment qui porte son nom
+   (ex. « Partir aux Petites Tables » pour « Petites Tables », « Rentrer à la maison » pour « Maison »). */
+function momentPourType(t){
+  const cle = sansAccent(String(t.nom||"").replace(/\(.*\)/,"").trim());
+  if(!cle) return null;
+  for(const L of Object.values(D.programmes)) for(const m of L) if(m.photo && sansAccent(m.nom).includes(cle)) return m;
+  return null;
+}
+function imageType(t){
+  if(t.photo) return t;
+  const m = momentPourType(t);
+  return m ? Object.assign({}, t, {photo:m.photo}) : t;
+}
+const styleC = o => 'style="--c:'+esc(o.couleur)+'"';
+function estFait(id){ return (D.faits[cleJour(new Date())]||[]).includes(id); }
+
+/* ---------- Écrans d'Enrick ---------- */
+let ecranActuel = "maintenant";
+function dodosAvant(){ // nombre de nuits avant le prochain jour du type choisi (Petites Tables)
+  const t = D.types.find(x=>x.id===D.dodos.type); if(!t) return 0;
+  for(let n=1;n<=60;n++){ const d=new Date(); d.setDate(d.getDate()+n); if(typeDuJour(d).id===t.id) return n; }
+  return 0;
+}
+/* Phrases du compteur de dodos : modifiables par les administrateurs, X = le nombre de dodos */
+const DODO_1 = "Tu dors encore une fois, et demain tu vas aux Petites Tables.";
+const DODO_N = "Tu dors encore X fois, et après tu vas aux Petites Tables.";
+const DODO_MODELES = [
+  ["Tu dors encore une fois, et demain tu vas aux Petites Tables.", "Tu dors encore X fois, et après tu vas aux Petites Tables."],
+  ["Il faut dormir encore une fois avant les Petites Tables.", "Il faut dormir encore X fois avant les Petites Tables."],
+  ["Encore un dodo, et demain tu vas aux Petites Tables.", "Encore X dodos avant les Petites Tables."]
+];
+function phraseDodos(n){
+  if(n===1) return D.dodos.phrase1 || DODO_1;
+  return (D.dodos.phraseN || DODO_N).replace(/\bX\b/g, String(n));
+}
+function blocDodos(){
+  if(!D.dodos.actif) return "";
+  const n = dodosAvant(); if(!n) return "";
+  const t = D.types.find(x=>x.id===D.dodos.type);
+  const lunes = n<=10 ? '<span class="lunes">'+"🌙".repeat(n)+'</span>' : '<span class="lunes">🌙 × '+n+'</span>';
+  return '<button class="dodos" id="btnDodos" style="--c:'+esc(t.couleur)+'">'+lunes+'<span class="dodoTxt">'+n+' dodo'+(n>1?'s':'')+' '+FLECHE+'</span>'+visuel(imageType(t),"mini")+'</button>';
+}
+/* ---------- File des jours à barrer (tâche du réveil) ----------
+   Une seule colonne, du haut vers le bas : les jours à la maison (week-end, vacances), puis le jour du retour aux Petites Tables. */
+function estCible(d){ return typeDuJour(d).id === D.dodos.type; }
+const RETOUR_DEFAUT = "Aujourd'hui, tu retournes aux Petites Tables !";
+/* V6 : la file existe aussi le matin du retour (on barre le dernier jour à la maison).
+   Aperçu avec exemple (demo) : pour tester n'importe quel jour, sans rien enregistrer. */
+let demoJours = null;
+function fileJours(){
+  if(demoJours) return demoJours.liste;
+  const auj = new Date(); auj.setHours(12,0,0,0);
+  const hier = new Date(auj); hier.setDate(hier.getDate()-1);
+  let fin;
+  if(estCible(auj)){ if(estCible(hier)) return null; fin = new Date(auj); } // matin du retour
+  else { fin = null; }
+  const debut = new Date(fin || auj);
+  if(fin) debut.setDate(debut.getDate()-1);
+  for(let k=0;k<60;k++){ const p=new Date(debut); p.setDate(p.getDate()-1); if(estCible(p)) break; debut.setDate(debut.getDate()-1); }
+  const L = []; const d = new Date(debut);
+  for(let k=0;k<90;k++){ L.push({d:new Date(d), k:cleJour(d), t:typeDuJour(d)}); if(estCible(d)) return L; d.setDate(d.getDate()+1); }
+  return null;
+}
+function lancerDemo(){
+  const tm = D.types.find(t=>t.id!==D.dodos.type) || D.types[0], tc = D.types.find(t=>t.id===D.dodos.type) || D.types[0];
+  const L=[]; for(let n=-2;n<=2;n++){ const d=new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()+n); L.push({d, k:cleJour(d), t: n===2?tc:tm}); }
+  demoJours = {liste:L, barres:{[L[0].k]:true}};
+}
+function estBarre(k){ return demoJours ? !!demoJours.barres[k] : !!D.barres[k]; }
+function calendrierActif(){ return D.calendrier.actif && !!fileJours(); }
+function hierABarrer(){
+  if(!calendrierActif()) return false;
+  const h = new Date(); h.setDate(h.getDate()-1); const kh = cleJour(h);
+  const L = fileJours(), x = L.find(e=>e.k===kh);
+  return !!x && x!==L[L.length-1] && !estBarre(kh);
+}
+function dodosApresBarre(){
+  if(demoJours) return 2;
+  return estCible(new Date()) ? 0 : dodosAvant();
+}
+const BARRE = '<svg class="barre" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M8 12 L92 88 M92 12 L8 88" stroke="#FF9100" stroke-width="13" stroke-linecap="round" opacity=".85"/></svg>';
+function ecranJours(E){
+  const L = fileJours(); if(!L){ E.innerHTML='<p class="aide" style="text-align:center">Pas de jours à barrer aujourd\'hui.</p>'; return ""; }
+  const auj = cleJour(new Date()), hd = new Date(); hd.setDate(hd.getDate()-1); const kh = cleJour(hd);
+  const JC = ["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
+  E.innerHTML = (demoJours?'<div class="bandeau" style="margin:0 0 10px">👁 Aperçu avec un exemple : rien n\'est enregistré.</div>':'')+'<div class="jours">'+L.map((e,i)=>{
+    const {d,k,t} = e, dernier = i===L.length-1;
+    const passe = k<auj, barre = estBarre(k);
+    const cls = dernier ? "cible"+(k===auj?" auj":"") : (k===auj ? "auj" : (passe ? (barre?"fait":(k===kh?"abarrer":"oubli")) : "futur"));
+    const txt = dernier ? (k===auj ? "📍 Aujourd'hui : "+esc(t.nom) : esc(t.nom)) : k===auj ? "📍 Aujourd'hui" : (passe && !barre && k===kh ? "👆 Touche pour barrer" : "");
+    return '<button class="jour '+cls+'" data-k="'+k+'" style="--c:'+esc(t.couleur)+'">'+visuel(imageType(t),"mini")+
+      '<span class="jtxt"><span class="jlib">'+txt+'</span><small>'+JC[d.getDay()]+' '+d.getDate()+'</small></span>'+(barre ? BARRE : '')+'</button>';
+  }).join("")+'</div>';
+  E.querySelectorAll(".jour").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.k;
+    if(b.classList.contains("abarrer") || b.classList.contains("oubli")){
+      if(demoJours) demoJours.barres[k]=true; else { D.barres[k]=true; nettoyerBarres(); sauver(); }
+      b.classList.remove("abarrer","oubli"); b.classList.add("fait","anim"); b.insertAdjacentHTML("beforeend", BARRE);
+      b.querySelector(".jlib").textContent = "";
+      const n = dodosApresBarre();
+      dire("Bravo, c'est barré. " + (n ? phraseDodos(n) : (D.dodos.phraseRetour || RETOUR_DEFAUT)), true);
+    } else if(b.classList.contains("fait")) dire("Ce jour est déjà barré.", true);
+    else if(b.classList.contains("cible") && b.classList.contains("auj")) dire(D.dodos.phraseRetour || RETOUR_DEFAUT, true);
+    else if(b.classList.contains("auj")) dire("C'est aujourd'hui. Tu le barreras demain matin, en te réveillant.", true);
+    else if(b.classList.contains("cible")) dire(phraseDodos(dodosApresBarre()), true);
+    else dire("Pas encore. Il faut d'abord dormir.", true);
+  });
+  const a = E.querySelector(".jour.abarrer") || E.querySelector(".jour.auj");
+  if(a) setTimeout(()=>a.scrollIntoView({block:"center",inline:"nearest",behavior:"smooth"}),60);
+  return hierABarrer() ? "Touche le jour d'hier pour le barrer." : (dodosApresBarre() ? phraseDodos(dodosApresBarre()) : (D.dodos.phraseRetour || RETOUR_DEFAUT));
+}
+function nettoyerBarres(){ const lim=new Date(); lim.setDate(lim.getDate()-120); const kl=cleJour(lim); for(const k in D.barres) if(k<kl) delete D.barres[k]; }
+function brancherDodos(){ const b=$("#btnDodos"); if(b) b.onclick=()=>dire(phraseDodos(dodosAvant()), true); }
+function afficherEnfant(ecran, parler=false){
+  if(ecran==="journee" && !D.ecran.journee) ecran="maintenant";
+  if(ecran==="jours" && !calendrierActif()) ecran="demain";
+  ecranActuel = ecran;
+  document.querySelector('.nav[data-ecran="journee"]').classList.toggle("cache", !D.ecran.journee);
+  document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("actif", b.dataset.ecran===ecran || (ecran==="jours" && b.dataset.ecran==="demain")));
+  $("#prenom").textContent = D.enfant;
+  const maint = new Date(), liste = momentsDuJour(maint);
+  const i = indexActuel(liste, maint); let phrase = "";
+  const E = $("#ecran");
+
+  if(ecran==="maintenant"){
+    const nuit = i<0;
+    const m = nuit ? liste[liste.length-1] : liste[i];
+    if(!m){ E.innerHTML = '<p>Aucun moment prévu.</p>'; return; }
+    const suivant = nuit ? liste[0] : liste[i+1];
+    phrase = nuit ? "C'est la nuit. Tu dors encore." : m.phrase;
+    const fait = estFait(m.id);
+    const tacheMatin = D.calendrier.rappelMatin && hierABarrer();
+    E.innerHTML = (tacheMatin ? '<button class="tacheJour" id="btnTache">🖍️<span>Barre le jour d\'hier</span>'+FLECHE+'</button>' : '')+
+      '<button class="carteMoment" id="carteM" '+styleC(m)+'>'+visuel(m,"visuel")+
+      '<div class="titre">'+esc(nuit?"La nuit":m.nom)+HP+'</div></button>'+
+      '<div class="ligneApres">'+
+        (suivant ? '<button class="apres" id="btnApres" '+styleC(suivant)+'>'+FLECHE+visuel(suivant,"mini")+'<span class="petit"><small>Après</small>'+esc(suivant.nom)+'</span></button>'
+                 : '<div class="apres" style="--c:#34495E">'+FLECHE+'<div class="mini">'+svgPic("lune")+'</div><span class="petit"><small>Après</small>La nuit</span></div>')+
+        (D.boutonFini && !nuit ? '<button id="btnFini" class="'+(fait?'fait':'')+'" aria-label="Fait">'+svgPic("check")+'Fait</button>' : '')+
+      '</div>'+(D.dodos.surMaintenant ? blocDodos() : '');
+    brancherDodos();
+    $("#carteM").onclick = ()=>dire(phrase, true);
+    if($("#btnTache")) $("#btnTache").onclick = ()=>afficherEnfant("jours", true);
+    if(tacheMatin) phrase = "D'abord, barre le jour d'hier. " + phrase;
+    if($("#btnApres")) $("#btnApres").onclick = ()=>dire("Après : " + suivant.phrase, true);
+    if($("#btnFini")) $("#btnFini").onclick = ()=>{
+      const k = cleJour(new Date()); D.faits[k] = D.faits[k]||[];
+      if(!D.faits[k].includes(m.id)){ D.faits[k].push(m.id); nettoyerFaits(); sauver(); }
+      faitOk(); dire("C'est noté. Bien joué, " + D.enfant + ".", true);
+      $("#btnFini").classList.add("fait");
+    };
+  }
+  else if(ecran==="journee"){
+    phrase = "Voici ta journée.";
+    const deb = Math.max(0, i - (+D.ecran.avant||0)), fin = Math.min(liste.length-1, Math.max(i,0) + (+D.ecran.apres||0));
+    E.innerHTML = '<div class="liste">' + liste.map((m,j)=>{
+      if(j<deb || j>fin) return "";
+      const cls = j===i ? "actuel" : (j<i ? "passe" : "");
+      return '<button class="item '+cls+'" data-j="'+j+'" '+styleC(m)+'>'+visuel(m,"mini")+
+             '<span class="nom">'+esc(m.nom)+'</span>'+(estFait(m.id)?svgPic("check","pic coche"):'')+'</button>';
+    }).join("") + '</div>';
+    E.querySelectorAll(".item").forEach(b=>b.onclick=()=>dire(liste[+b.dataset.j].phrase, true));
+    const a = E.querySelector(".actuel"); if(a) setTimeout(()=>a.scrollIntoView({block:"center",behavior:"smooth"}),50);
+  }
+  else if(ecran==="demain"){
+    const dem = new Date(); dem.setDate(dem.getDate()+1);
+    const t = typeDuJour(dem);
+    phrase = t.phraseDemain;
+    E.innerHTML = '<button class="carteMoment" id="carteD" '+styleC(t)+'>'+visuel(imageType(t),"visuel")+
+                  '<div class="titre">'+esc(t.phraseDemain)+HP+'</div></button>'+blocDodos()+
+                  (calendrierActif() ? '<button class="tacheJour bleu" id="btnJours">🗓️<span>'+(hierABarrer()?'Barre le jour d\'hier':'Mes jours à la maison')+'</span>'+FLECHE+'</button>' : '');
+    if($("#btnJours")) $("#btnJours").onclick = ()=>afficherEnfant("jours", true);
+    $("#carteD").onclick = ()=>dire(phrase, true);
+    brancherDodos();
+    if(D.dodos.actif && dodosAvant()>1 && t.id!==D.dodos.type) phrase += " " + phraseDodos(dodosAvant());
+  }
+  else if(ecran==="jours"){
+    phrase = ecranJours(E);
+  }
+  if(parler && D.voix.auto) dire(phrase);
+}
+function nettoyerFaits(){ const lim=new Date(); lim.setDate(lim.getDate()-7); const kl=cleJour(lim); for(const k in D.faits) if(k<kl) delete D.faits[k]; }
+function faitOk(){ const b=document.createElement("div"); b.id="faitOk"; b.innerHTML='<div>'+svgPic("check")+'</div>'; document.body.appendChild(b); setTimeout(()=>b.remove(),1400); }
+
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>afficherEnfant(b.dataset.ecran, true));
+setInterval(()=>{ if(!$("#enfant").classList.contains("cache") && !document.querySelector(".voile")) afficherEnfant(ecranActuel); }, 60000);
+
+/* Empêcher de sortir par erreur */
+history.pushState({c:1}, "");
+window.addEventListener("popstate", ()=>{ history.pushState({c:1}, ""); });
+document.addEventListener("contextmenu", e=>{ if(document.body.classList.contains("enfant")) e.preventDefault(); });
+
+/* ---------- Entrée adulte : appui long 3 s sur le logo ---------- */
+let minuteurAppui=null, debutAppui=0, animAppui=null;
+const anneau = $("#anneau");
+function debutLong(e){
+  e.preventDefault(); debutAppui = Date.now();
+  animAppui = setInterval(()=>{ const p=Math.min(1,(Date.now()-debutAppui)/3000); anneau.setAttribute("stroke-dashoffset", 158*(1-p)); },50);
+  minuteurAppui = setTimeout(()=>{ finLong(); ouvrirCode(); }, 3000);
+}
+function finLong(){ clearTimeout(minuteurAppui); clearInterval(animAppui); anneau.setAttribute("stroke-dashoffset",158); }
+const lb = $("#logoBtn");
+lb.addEventListener("pointerdown", debutLong);
+["pointerup","pointerleave","pointercancel"].forEach(ev=>lb.addEventListener(ev, finLong));
+
+let essais = 0, bloqueJusqua = 0;
+function ouvrirCode(){
+  if(apercu){ finApercu(); return; } // pendant un test : retour direct à l'espace administrateur
+  if(!D.codeHash){ premiereConfig(); return; }
+  const v = fenetre('<h2>🔒 Espace administrateur</h2><p>Tapez le code ou la phrase secrète. Le carnet s\'ouvre tout seul dès que le code est bon.</p>'+champCode("saisieCode","Code ou phrase")+
+    (D.indice?'<p class="meta">💡 Indice : '+esc(D.indice)+'</p>':'')+
+    '<div class="err" id="errCode"></div>'+
+    '<div class="boutons"><button class="btn" id="annCode">Annuler</button><button class="btn p" id="okCode">Entrer</button></div>');
+  brancherOeil(v);
+  const inp = v.querySelector("#saisieCode");
+  v.querySelector("#annCode").onclick = ()=>v.remove();
+  const valider = async ()=>{
+    if(Date.now()<bloqueJusqua){ v.querySelector("#errCode").textContent="Trop d'essais. Attendez "+Math.ceil((bloqueJusqua-Date.now())/1000)+" s."; return; }
+    if(await verifierCode(inp.value)){ essais=0; v.remove(); entrerAdmin(); }
+    else{
+      essais++; inp.value="";
+      if(essais>=5){ bloqueJusqua=Date.now()+60000; essais=0; v.querySelector("#errCode").textContent="Trop d'essais. Attendez 60 s."; }
+      else v.querySelector("#errCode").textContent="Ce n'est pas le bon code. Astuce : touchez 👁 pour voir ce que vous tapez.";
+    }
+  };
+  v.querySelector("#okCode").onclick = valider;
+  inp.addEventListener("keydown", e=>{ if(e.key==="Enter") valider(); });
+  // Ouverture automatique dès que le bon code est tapé (sans compter d'essai)
+  inp.addEventListener("input", async ()=>{ const val=inp.value; if(val.trim().length>=4 && Date.now()>=bloqueJusqua && await verifierCode(val) && inp.value===val && document.body.contains(v)){ essais=0; v.remove(); entrerAdmin(); } });
+}
+
+function premiereConfig(){
+  const v = fenetre('<h2>👋 Bienvenue</h2><p>Choisissez le <b>code ou la phrase secrète</b> des administrateurs (au moins 4 caractères). Touchez 👁 pour voir ce que vous tapez.</p>'+
+    champCode("c1","Code ou phrase")+'<div style="height:8px"></div>'+champCode("c2","Encore une fois")+
+    '<div style="height:8px"></div><input type="text" id="cIndice" placeholder="Indice pour s\'en souvenir (facultatif)" autocomplete="off">'+
+    '<p class="meta">L\'indice s\'affiche dans la fenêtre du code : il ne doit pas donner le code.</p>'+
+    '<div class="err" id="errC"></div>'+
+    '<div class="boutons"><button class="btn" id="annC">Plus tard</button><button class="btn p" id="okC">Valider</button></div>');
+  brancherOeil(v);
+  v.querySelector("#annC").onclick = ()=>v.remove();
+  v.querySelector("#okC").onclick = async ()=>{
+    const a=v.querySelector("#c1").value, b=v.querySelector("#c2").value;
+    if(a.trim().length<4){ v.querySelector("#errC").textContent="Au moins 4 caractères."; return; }
+    if(a!==b){ v.querySelector("#errC").textContent="Les deux ne sont pas pareils. Touchez 👁 pour vérifier."; return; }
+    D.codeHash = await hacher(a); D.indice = v.querySelector("#cIndice").value.trim(); sauver(); v.remove();
+    montrerCodeANoter(a, ()=>entrerAdmin());
+  };
+}
+function montrerCodeANoter(code, ensuite){
+  const v = fenetre('<h2>✍️ Notez votre code</h2><p>Voici le code choisi. Notez-le <b>maintenant</b> sur papier et rangez-le en lieu sûr, avec la sauvegarde du carnet.</p>'+
+    '<div class="codeVu">'+esc(code)+'</div><p class="meta">Il ne sera plus jamais affiché.</p>'+
+    '<div class="boutons"><button class="btn p" id="noteOk">Je l\'ai noté</button></div>');
+  v.querySelector("#noteOk").onclick = ()=>{ v.remove(); ensuite && ensuite(); };
+}
+
+/* ---------- Chronomètre et journal (règle commune) ---------- */
+const INACTIF_MAX = 30*60000;
+let session = {debut: Date.now(), type: "Visite"}, sessionAdmin = null, dernierToucher = Date.now();
+function enregistrerSession(s, fin){
+  if(!s || !s.debut) return;
+  const dur = ((fin||Date.now())-s.debut)/1000;
+  if(dur < 3) return;
+  D.journal.unshift({debut:new Date(s.debut).toISOString(), duree:Math.round(dur), type:s.type});
+  D.journal = D.journal.slice(0,300); sauver();
+}
+function cloreSessions(fin){ if(sessionAdmin){ enregistrerSession(sessionAdmin, fin); sessionAdmin.debut=null; } enregistrerSession(session, fin); session.debut=null; }
+function reprendreSessions(){ session = {debut: Date.now(), type:"Visite"}; if(sessionAdmin) sessionAdmin.debut = Date.now(); }
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev, ()=>{
+  if(!session.debut) reprendreSessions(); // retour après 30 min sans activité
+  dernierToucher = Date.now(); if(sessionAdmin) activite();
+}, true));
+setInterval(()=>{ if(session.debut && Date.now()-dernierToucher > INACTIF_MAX) cloreSessions(dernierToucher); }, 30000);
+document.addEventListener("visibilitychange", ()=>{
+  if(document.visibilityState==="hidden") cloreSessions();
+  else { reprendreSessions(); dernierToucher=Date.now(); if(!$("#enfant").classList.contains("cache")) afficherEnfant(ecranActuel); }
+});
+window.addEventListener("pagehide", ()=>cloreSessions());
+
+/* ---------- Espace administrateur ---------- */
+let ongletActuel = "journee", minuteurInactif = null, minuteurChrono = null;
+function entrerAdmin(){
+  taire();
+  document.body.classList.remove("enfant");
+  $("#enfant").classList.add("cache"); $("#admin").classList.remove("cache");
+  $("#admin").classList.toggle("sombre", D.theme==="sombre" || (D.theme==="auto" && matchMedia("(prefers-color-scheme: dark)").matches));
+  sessionAdmin = {debut: Date.now(), type:"Espace administrateur"};
+  minuteurChrono = setInterval(()=>{ if(sessionAdmin && sessionAdmin.debut) $("#chrono").textContent = "⏱ " + duree((Date.now()-sessionAdmin.debut)/1000); }, 1000);
+  activite(); afficherAdmin(ongletActuel);
+  // Nouvelle version : historique une fois, puis rappel du test tant qu'il reste des étapes
+  setTimeout(()=>{ if(D.vueVersion!==VERSION) fenetreNouveautes(); else if(testReste()) rappelTest(); }, 300);
+}
+function quitterAdmin(){
+  apercu = false; demoJours = null;
+  if(sessionAdmin){ enregistrerSession(sessionAdmin); sessionAdmin=null; }
+  clearInterval(minuteurChrono); clearTimeout(minuteurInactif); taire(); fermerFenetres();
+  document.body.classList.add("enfant");
+  $("#admin").classList.add("cache"); $("#enfant").classList.remove("cache"); $("#retourTest").classList.add("cache");
+  afficherEnfant("maintenant");
+}
+function activite(){ clearTimeout(minuteurInactif); minuteurInactif = setTimeout(()=>{ if(sessionAdmin){ quitterAdmin(); toast("🔒 Espace administrateur fermé (5 minutes sans activité)"); } }, 5*60000); }
+$("#btnQuitter").onclick = quitterAdmin;
+document.querySelectorAll(".onglet").forEach(b=>b.onclick=()=>afficherAdmin(b.dataset.o));
+
+function bandeaux(){
+  let h = "";
+  const s = D.derniereSauvegarde;
+  if(!s) h += '<div class="bandeau rouge">💾 Aucune sauvegarde pour l\'instant. Pensez à en faire une (onglet Sauvegarde).</div>';
+  else { const j=(Date.now()-new Date(s.date))/86400000; if(j>7) h += '<div class="bandeau">💾 Dernière sauvegarde il y a '+Math.floor(j)+' jours. Pensez à en refaire une.</div>'; }
+  const n = testReste();
+  if(n) h += '<div class="bandeau">🧪 Test de la '+VERSION+' : il reste '+n+' étape'+(n>1?'s':'')+' à tester (onglet Test).</div>';
+  $("#bandeaux").innerHTML = h;
+}
+function afficherAdmin(o){
+  ongletActuel = o;
+  document.querySelectorAll(".onglet").forEach(b=>b.classList.toggle("actif", b.dataset.o===o));
+  document.querySelectorAll(".prenomTxt").forEach(s=>s.textContent=D.enfant);
+  bandeaux(); majRetourTest();
+  const C = $("#contenuAdmin");
+  ({journee:ongletJournee, demain:ongletDemain, test:ongletTest, reglages:ongletReglages, sauvegarde:ongletSauvegarde, aide:ongletAide, journal:ongletJournal})[o](C);
+}
+
+/* ---------- Recherche dans l'espace administrateur ---------- */
+const sansAccent = t => String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const NOMS_ONGLETS = {journee:"🕐 Journées", demain:"🌙 Demain", test:"🧪 Test", reglages:"⚙️ Paramètres", sauvegarde:"💾 Sauvegarde", aide:"📌 Aide-mémoire", journal:"📖 Journal"};
+function indexRecherche(){
+  const L = [
+    ["Heures et moments de la journée","heure horaire moment reveil coucher douche gouter sieste diner repas","journee","secMoments"],
+    ["Ajouter un moment","nouveau moment ajouter","journee","ajMoment"],
+    ["Photos, GIF, émojis et couleurs des moments","photo image gif anime emoji icone pictogramme couleur","journee","secMoments"],
+    ["Compteur de dodos avant les Petites Tables","dodo dormir nuit lune compteur petites tables retour","demain","secDodos"],
+    ["Phrase des dodos (« Tu dors encore X fois »)","phrase dodo dormir fois texte voix modifier","demain","secDodoPhrase"],
+    ["Jours de la semaine (Petites Tables ou maison)","jour semaine lundi mardi mercredi jeudi vendredi samedi dimanche week-end petites tables maison","demain","secJours"],
+    ["Vacances : ajouter une période (du… au…)","vacances periode ferie exception exceptionnel conge du au","demain","secExc"],
+    ["Jours à barrer (tâche du réveil, calendrier)","calendrier barrer cocher stabilo jours grandes vacances reveil tache colonne apercu exemple","demain","secJoursBarrer"],
+    ["Activer ou désactiver les jours à barrer","activer desactiver jours barrer bandeau matin afficher masquer","reglages","secEcran"],
+    ["Mettre le carnet en ligne (GitHub Pages, application)","en ligne github pages internet application installer icone empreinte","aide","aide-enligne"],
+    ["Phrases et photos de « demain »","demain phrase photo lieu type journee mamie","demain","secTypes"],
+    ["Fiche de test","test verifier version remarques","test",""],
+    ["Écran d'Enrick : Ma journée, étapes montrées","ecran ma journee etapes suivantes passees nombre afficher","reglages","secEcran"],
+    ["Vitesse de la voix d'Enrick","vitesse voix lecture lente rapide parler son volume","reglages","secVoix"],
+    ["Bouton « Fait »","fait bouton bravo","reglages","secVoix"],
+    ["Prénom et nom du carnet","prenom nom carnet","reglages","secCarnet"],
+    ["Logo du carnet (photo personnalisée, icône de l'application)","logo photo icone image application appui gif","reglages","secLogo"],
+    ["Photo des Petites Tables et de la maison pour « Demain »","photo petites tables maison demain image gif","demain","secTypes"],
+    ["Thème clair ou sombre","theme sombre clair couleur nuit","reglages","secTheme"],
+    ["Administrateurs, passer la main","administrateur admin maman passer la main nouvel","reglages","secAdmins"],
+    ["Indice du code","indice code souvenir aide","reglages","secIndice"],
+    ["Vérifier mon code","verifier code oublie doute","reglages","secVerif"],
+    ["Changer le code ou la phrase secrète","changer code mot de passe phrase secrete","reglages","secCode"],
+    ["Code de la V1","v1 code oublie reinitialiser","reglages","secV1"],
+    ["Historique des versions","historique version nouveautes","reglages","secHist"],
+    ["Tout effacer (remise à zéro)","effacer remise zero reinitialiser supprimer","reglages","secRaz"],
+    ["Faire une sauvegarde","sauvegarde sauvegarder exporter telecharger json drive","sauvegarde","secSauv"],
+    ["Restaurer une sauvegarde","restaurer importer recuperer","sauvegarde","secRest"],
+    ["Épinglage d'écran (bloquer le téléphone sur le carnet)","epingler epinglage bloquer sortir telephone android","aide","aide-epingle"],
+    ["Entrer dans l'espace administrateur","entrer logo appui code","aide","aide-entrer"],
+    ["Recevoir une nouvelle version","mise a jour nouvelle version installer","aide","aide-maj"],
+    ["Journal des ouvertures et durées","journal chronometre duree visites temps","journal",""]
+  ];
+  Object.entries(D.programmes).forEach(([p,ms])=>ms.forEach(m=>L.push([m.heure.replace(":","h")+" · "+m.nom, m.nom+" "+m.phrase, "journee", "", {prog:p, id:m.id}])));
+  return L;
+}
+function chercher(q){
+  const z=$("#resultats"), mots=sansAccent(q).split(/\s+/).filter(Boolean);
+  if(!mots.length){ z.classList.add("cache"); return; }
+  const res = indexRecherche().filter(e=>{ const t=sansAccent(e[0]+" "+e[1]+" "+NOMS_ONGLETS[e[2]]); return mots.every(m=>t.includes(m)); }).slice(0,12);
+  z.innerHTML = res.length ? res.map((e,i)=>'<button data-r="'+i+'">'+esc(e[0])+'<small>'+NOMS_ONGLETS[e[2]]+'</small></button>').join("") : '<button disabled>Rien trouvé. Essayez un autre mot.</button>';
+  z.classList.remove("cache");
+  z.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ allerA(res[+b.dataset.r]); $("#recherche").value=""; z.classList.add("cache"); });
+}
+function allerA(e){
+  const [, , o, ancre, m] = e;
+  if(m){ progEdite=m.prog; ouverts.add(m.id); }
+  afficherAdmin(o);
+  setTimeout(()=>{
+    let el = m ? document.querySelector('details.bloc[data-id="'+m.id+'"]') : (ancre ? document.getElementById(ancre) : null);
+    if(el && el.tagName==="DETAILS") el.open = true;
+    if(el){ el.scrollIntoView({block: el.offsetHeight > innerHeight*0.6 ? "start" : "center", inline:"nearest", behavior:"smooth"}); window.scrollTo({left:0}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"),1700); }
+  }, 80);
+}
+$("#recherche").addEventListener("input", e=>chercher(e.target.value));
+$("#recherche").addEventListener("keydown", e=>{ if(e.key==="Enter"){ const b=$("#resultats [data-r]"); if(b) b.click(); } if(e.key==="Escape"){ e.target.value=""; chercher(""); } });
+
+/* ---------- Historique des versions et fiche de test ---------- */
+function histHTML(liste){ return liste.map(h=>'<div class="bloc"><b>'+h.v+'</b> <span class="meta">du '+h.d+'</span><ul>'+h.n.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join(""); }
+function fenetreNouveautes(){
+  D.vueVersion = VERSION; sauver();
+  const h = HISTORIQUE.find(x=>x.v===VERSION);
+  const v = fenetre('<h2>✨ Nouveautés de la '+VERSION+'</h2><p class="meta">Version du '+h.d+'</p><ul>'+h.n.map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul>'+
+    '<p class="meta">Cette liste, et celles des versions d\'avant, restent dans ⚙️ Paramètres, Historique des versions.</p>'+
+    (testReste()?'<p class="meta">🧪 Une fiche de test vous attend : elle se lit à voix haute, étape par étape, et garde vos remarques pour la version suivante.</p>':'')+
+    '<div class="boutons">'+(testReste()?'<button class="btn" id="nvTest">🧪 Tester les nouveautés</button>':'')+'<button class="btn p" id="nvOk">C\'est noté</button></div>');
+  v.querySelector("#nvOk").onclick = ()=>v.remove();
+  if(v.querySelector("#nvTest")) v.querySelector("#nvTest").onclick = ()=>{ v.remove(); testEtape(); };
+}
+const testRun = ()=>{ const T = D.tests[VERSION] = D.tests[VERSION] || {i:0, notes:{}}; if(!T.notes) T.notes={}; return T; };
+function testReste(){ const L=TESTS[VERSION]||[]; if(!L.length) return 0; const N=((D.tests||{})[VERSION]||{}).notes||{}; return L.filter((x,i)=>!(N[i]||{}).r).length; }
+function rappelTest(){
+  const L=TESTS[VERSION]||[], n=testReste();
+  const v = fenetre('<h2 style="text-align:center">🧪 Test de la '+VERSION+'</h2><p style="text-align:center">Il reste <b>'+n+' étape'+(n>1?'s':'')+'</b> à tester, sur '+L.length+'.</p>'+
+    '<p class="meta" style="text-align:center">Cette fenêtre revient à chaque entrée dans l\'espace administrateur tant que chaque étape n\'a pas « ✓ Ça marche » ou « ✗ Problème ».</p>'+
+    '<div class="boutons" style="justify-content:center"><button class="btn" id="rpTard">Plus tard</button><button class="btn p" id="rpGo">▶ Continuer le test</button></div>');
+  v.querySelector("#rpTard").onclick = ()=>v.remove();
+  v.querySelector("#rpGo").onclick = ()=>{ v.remove(); testEtape(); };
+}
+const VITESSES = {lente:1.0, normale:1.25, rapide:1.5};
+function lireEtape(s){ dire(s.k+". "+s.t, true, VITESSES[D.vitesseTest]||1.25); }
+function testFlush(){ const t=document.getElementById("testNote"); if(!t) return; const T=testRun(), n=T.notes[t.dataset.i]=T.notes[t.dataset.i]||{}; const v=t.value.trim(); if(v!==(n.note||"")){ n.note=v; sauver(); } }
+function testEtape(i){
+  const L=TESTS[VERSION]||[]; if(!L.length){ toast("Pas de fiche de test pour cette version"); return; }
+  const T=testRun();
+  if(i===undefined){ const f=L.findIndex((x,k)=>!(T.notes[k]||{}).r); i = f>=0 ? f : (T.i||0); }
+  if(i>=L.length){ testResume(); return; }
+  i=Math.max(0,i); T.i=i; T.cache=false; T.enCours=true; sauver(); majRetourTest();
+  fermerFenetres();
+  const s=L[i], n=T.notes[i]||{};
+  const v = fenetre('<h2>🧪 Tester la '+VERSION+'</h2><p class="meta">Étape '+(i+1)+' sur '+L.length+'</p><div class="barreProg"><div style="width:'+Math.round(i*100/L.length)+'%"></div></div>'+
+    '<div class="etape"><p><b>'+esc(s.k)+'</b></p><p>'+esc(s.t)+'</p></div>'+
+    '<div class="ligne"><button class="btn s" id="tLire">▶ Lire</button><button class="btn s" id="tPause">⏸ Pause</button>'+
+    '<div class="seg" id="tVit">'+[["lente","🐢 Lente"],["normale","Normale"],["rapide","🐇 Rapide"]].map(([k,l])=>'<button data-v="'+k+'" class="'+(D.vitesseTest===k?'on':'')+'">'+l+'</button>').join("")+'</div></div>'+
+    '<p class="meta">« Pause » arrête la lecture. « ▶ Lire » reprend l\'étape au début, quand vous êtes prête. Vous pouvez faire l\'étape dans le carnet : le bouton « 🧪 Retour au test » ramène ici.</p>'+
+    '<label><b>Résultat</b></label><div class="seg" id="tRes" style="margin:6px 0 10px">'+[["ok","✓ Ça marche"],["ko","✗ Problème"]].map(([k,l])=>'<button data-r="'+k+'" class="'+(n.r===k?'on':'')+'">'+l+'</button>').join("")+'</div>'+
+    '<label for="testNote"><b>Ma remarque pour la version suivante</b> <span class="meta">(facultatif)</span></label>'+
+    '<textarea id="testNote" data-i="'+i+'" rows="2" placeholder="Ce qui ne va pas, ce que je voudrais…">'+esc(n.note||"")+'</textarea>'+
+    '<div class="boutons" style="justify-content:space-between"><button class="btn" id="tPrec" '+(i?'':'disabled')+'>‹ Précédente</button><button class="btn" id="tSum">Résumé</button><button class="btn" id="tFaire">'+(s.aller?'👁 Voir dans le carnet':'Faire l\'étape')+'</button><button class="btn p" id="tSuiv">'+(i===L.length-1?'Terminer':'Suivante ›')+'</button></div>');
+  v.querySelector("#tLire").onclick = ()=>lireEtape(s);
+  v.querySelector("#tPause").onclick = taire;
+  v.querySelectorAll("#tVit button").forEach(b=>b.onclick=()=>{ D.vitesseTest=b.dataset.v; sauver(); v.querySelectorAll("#tVit button").forEach(x=>x.classList.toggle("on",x===b)); lireEtape(s); });
+  v.querySelectorAll("#tRes button").forEach(b=>b.onclick=()=>{ testFlush(); const nn=T.notes[i]=T.notes[i]||{}; nn.r=b.dataset.r; sauver(); v.querySelectorAll("#tRes button").forEach(x=>x.classList.toggle("on",x===b)); verifierFinTest(); bandeaux(); });
+  v.querySelector("#testNote").addEventListener("input", ()=>{ const nn=T.notes[i]=T.notes[i]||{}; nn.note=v.querySelector("#testNote").value.trim(); sauver(); });
+  v.querySelector("#tPrec").onclick = ()=>{ testFlush(); taire(); testEtape(i-1); };
+  v.querySelector("#tSuiv").onclick = ()=>{ testFlush(); taire(); testEtape(i+1); };
+  v.querySelector("#tSum").onclick = ()=>{ testFlush(); taire(); testResume(); };
+  v.querySelector("#tFaire").onclick = ()=>{ testFlush(); taire(); v.remove(); if(s.aller) voirDansCarnet(s.aller); majRetourTest(); toast("Faites l'étape, puis touchez « 🧪 Retour au test »."); };
+  lireEtape(s);
+}
+function verifierFinTest(){ const T=testRun(); if(!testReste() && !T.fini){ T.fini=new Date().toISOString(); T.enCours=false; sauver(); majRetourTest(); } }
+function testTexte(){
+  const L=TESTS[VERSION]||[], T=testRun(), out=[];
+  L.forEach((s,i)=>{ const n=T.notes[i]||{}; if(n.note||n.r==="ko") out.push("- ["+s.k+"]"+(n.r==="ko"?" ✗ problème":"")+(n.note?" : "+n.note:"")); });
+  const ok=L.filter((s,i)=>(T.notes[i]||{}).r==="ok").length;
+  return "Remarques après les tests de la "+VERSION+" du carnet d'"+D.enfant+" :\n"+(out.length?out.join("\n"):"- Tout fonctionne, rien à signaler.")+"\n("+ok+" étape"+(ok>1?"s":"")+" sur "+L.length+" validée"+(ok>1?"s":"")+")";
+}
+function testResume(){
+  testFlush(); taire(); fermerFenetres();
+  const L=TESTS[VERSION]||[], T=testRun();
+  const v = fenetre('<h2>🧪 Résumé du test de la '+VERSION+'</h2>'+(T.fini?'<div class="bandeau ok" style="margin:0 0 10px">✅ Toutes les étapes sont vérifiées, le '+dateFr(new Date(T.fini))+'.</div>':'')+
+    '<table class="tab">'+L.map((s,i)=>{ const n=T.notes[i]||{}; return '<tr><td style="width:24px">'+(n.r==="ok"?"✓":n.r==="ko"?"✗":"·")+'</td><td><b>'+esc(s.k)+'</b>'+(n.note?'<div class="meta">'+esc(n.note)+'</div>':'')+'</td><td><button class="btn s" data-go="'+i+'">↩</button></td></tr>'; }).join("")+'</table>'+
+    '<label for="testOut"><b>Texte pour Claude</b></label><textarea id="testOut" rows="5" readonly>'+esc(testTexte())+'</textarea>'+
+    '<div class="boutons" style="justify-content:flex-start"><button class="btn p" id="tCopie">📋 Copier mes remarques</button></div>'+
+    '<div class="boutons"><button class="btn d s" id="tZero">Recommencer à zéro</button><button class="btn" id="tFerme">Fermer</button></div>');
+  v.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>testEtape(+b.dataset.go));
+  v.querySelector("#tFerme").onclick = ()=>{ v.remove(); if(ongletActuel==="test") afficherAdmin("test"); };
+  v.querySelector("#tCopie").onclick = async ()=>{
+    const txt = testTexte();
+    try{ await navigator.clipboard.writeText(txt); toast("📋 Remarques copiées : collez-les dans la conversation avec Claude."); }
+    catch(e){ const ta=v.querySelector("#testOut"); ta.select(); try{ document.execCommand("copy"); toast("📋 Remarques copiées."); }catch(x){ toast("Sélectionnez le texte et copiez-le à la main."); } }
+  };
+  v.querySelector("#tZero").onclick = async ()=>{ if(await demander("Effacer les résultats et remarques du test de la "+VERSION+" ?","Recommencer",true)){ D.tests[VERSION]={i:0,notes:{}}; sauver(); bandeaux(); testEtape(0); } };
+}
+function majRetourTest(){
+  const T=(D.tests||{})[VERSION]; const visible = sessionAdmin && T && T.enCours && !T.cache && !T.fini && !document.querySelector(".voile");
+  $("#retourTest").classList.toggle("cache", !visible);
+}
+$("#rtGo").onclick = ()=>{ finApercu(); testEtape(); };
+document.addEventListener("click", e=>{ if(e.target && e.target.id==="retourAdmin"){ finApercu(); } });
+/* « Voir dans le carnet » : ouvre directement l'écran à tester, le test attend */
+let apercu = false;
+function voirDansCarnet(a){
+  demoJours = null; if(a.demo) lancerDemo();
+  if(a.enfant){
+    apercu = true; $("#admin").classList.add("cache"); majRetourAdmin(); $("#enfant").classList.remove("cache"); document.body.classList.add("enfant");
+    afficherEnfant(a.enfant==="journee" && !D.ecran.journee ? "maintenant" : a.enfant);
+  } else {
+    finApercu(); allerA(["", "", a.onglet, a.ancre||""]);
+  }
+}
+function majRetourAdmin(){ setTimeout(()=>{ const T=(D.tests||{})[VERSION]; const testVisible = T && T.enCours && !T.cache && !T.fini; $("#retourAdmin").classList.toggle("cache", !(apercu && !testVisible)); },0); }
+function finApercu(){ demoJours = null; $("#retourAdmin").classList.add("cache"); if(!apercu) return; apercu=false; taire(); $("#enfant").classList.add("cache"); $("#admin").classList.remove("cache"); document.body.classList.remove("enfant"); afficherAdmin(ongletActuel); }
+$("#rtX").onclick = ()=>{ const T=testRun(); T.cache=true; sauver(); majRetourTest(); toast("Le test reste dans l'onglet 🧪 Test."); };
+new MutationObserver(()=>majRetourTest()).observe(document.body, {childList:true});
+
+function ongletTest(C){
+  const L=TESTS[VERSION]||[], T=testRun(), n=testReste();
+  C.innerHTML = '<div class="section"><h2>🧪 Fiche de test de la '+VERSION+'</h2>'+
+    '<p class="aide">Chaque étape est lue à voix haute. Pour chacune : « ✓ Ça marche » ou « ✗ Problème », et une remarque si besoin. À la fin, « Copier mes remarques » prépare le texte à donner à Claude pour la version suivante.</p>'+
+    (T.fini ? '<div class="bandeau ok" style="margin:0 0 12px">✅ Toutes les étapes sont vérifiées, le '+dateFr(new Date(T.fini))+'.</div>'
+            : '<div class="bloc"><b>'+(L.length-n)+' étape'+(L.length-n>1?'s':'')+' testée'+(L.length-n>1?'s':'')+' sur '+L.length+'</b><div class="barreProg"><div style="width:'+Math.round((L.length-n)*100/L.length)+'%"></div></div>'+
+              '<div class="boutons" style="justify-content:flex-start"><button class="btn p" id="otGo">▶ '+(n<L.length?'Continuer':'Commencer')+' le test</button></div></div>')+
+    '<div class="bloc"><table class="tab">'+L.map((s,i)=>{ const r=(T.notes[i]||{}).r; return '<tr><td style="width:24px">'+(r==="ok"?"✓":r==="ko"?"✗":"·")+'</td><td>'+(i+1)+'. '+esc(s.k)+'</td><td><button class="btn s" data-go="'+i+'">Ouvrir</button></td></tr>'; }).join("")+'</table></div>'+
+    '<button class="btn" id="otSum">📋 Résumé et remarques</button></div>';
+  if($("#otGo")) $("#otGo").onclick = ()=>testEtape();
+  $("#otSum").onclick = testResume;
+  C.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>testEtape(+b.dataset.go));
+}
+
+/* --- Éditeur commun (moment ou type de journée) --- */
+const EMOJIS = ["⏰","🌞","🚿","🛁","🪥","🧼","👕","👟","🥣","☕","🥐","🍞","🍽️","🍛","🥗","🍪","🍎","🍌","🧃","🚌","🚗","🚶","🏠","🏢","😴","🛏️","🌤️","🌙","📺","🎵","🎨","⚽","🏊","🧩","📱","🐶","🛒","⛪","🏖️","🎂","👨‍👩‍👦","👵","💇","🧹","❤️","⭐","🎉","✅"];
+let cibleAttentePhoto = null; const ouverts = new Set();
+function editeurHTML(o, champs){
+  const pictoActif = !o.photo && !o.emoji;
+  return '<details class="bloc" data-id="'+o.id+'"'+(ouverts.has(o.id)?' open':'')+'><summary class="edHead">'+visuel(o,"mini").replace('class="mini"','class="mini" '+styleC(o))+
+    '<b>'+esc(champs.titre(o))+'</b>'+(champs.supprimer?'<button class="btn d s" data-act="suppr" aria-label="Retirer">🗑</button>':'')+CHEV+'</summary>'+
+    '<div class="grille">'+champs.lignes(o)+
+    '<label>Image</label><div class="choixIcones">'+EMOJIS.map(e=>'<button class="emo '+(o.emoji===e&&!o.photo?'on':'')+'" data-emo="'+e+'">'+e+'</button>').join("")+'</div>'+
+    '<label>Couleur</label><div class="ligne"><div class="pastilles">'+COULEURS.map(c=>'<button data-coul="'+c+'" style="background:'+c+'" aria-label="'+c+'"></button>').join("")+'</div><input type="color" data-f="couleur" value="'+esc(o.couleur)+'"></div>'+
+    '<label>Photo</label><div class="ligne"><button class="btn s p" data-act="photo">📷 '+(o.photo?'Changer':'Ajouter')+' la photo</button>'+(o.photo?'<button class="btn s" data-act="sansphoto">Retirer la photo</button>':'')+'</div>'+
+    '<label></label><div><button class="btn s" data-act="ecouter">🔊 Écouter la phrase</button></div>'+
+    '</div></details>';
+}
+function brancherEditeurs(C, trouver, apres, phraseDe){
+  C.querySelectorAll("details.bloc[data-id]").forEach(bl=>{
+    const o = trouver(bl.dataset.id); if(!o) return;
+    bl.addEventListener("toggle", ()=>{ bl.open ? ouverts.add(o.id) : ouverts.delete(o.id); });
+    bl.querySelectorAll("[data-f]").forEach(inp=>inp.addEventListener("change", ()=>{ o[inp.dataset.f]=inp.value; sauver(); apres(); }));
+    bl.querySelectorAll("[data-picto]").forEach(b=>b.onclick=()=>{ o.picto=b.dataset.picto; o.emoji=""; o.photo=null; sauver(); apres(); });
+    bl.querySelectorAll("[data-emo]").forEach(b=>b.onclick=()=>{ o.emoji=b.dataset.emo; o.photo=null; sauver(); apres(); });
+    bl.querySelectorAll("[data-coul]").forEach(b=>b.onclick=()=>{ o.couleur=b.dataset.coul; sauver(); apres(); });
+    bl.querySelectorAll("[data-act]").forEach(b=>b.onclick=async (e)=>{
+      e.preventDefault(); e.stopPropagation(); const a=b.dataset.act;
+      if(a==="photo"){ cibleAttentePhoto = {o, apres}; $("#fichierPhoto").value=""; $("#fichierPhoto").click(); }
+      if(a==="sansphoto"){ o.photo=null; sauver(); apres(); }
+      if(a==="ecouter"){ dire(phraseDe(o), true); }
+      if(a==="suppr"){ if(await demander("Retirer « "+esc(o.nom)+" » ?","Retirer",true)){ trouver(o.id, true); sauver(); apres(); } }
+    });
+  });
+}
+const GIF_MAX = 1200*1024; // un GIF animé est gardé tel quel : 1,2 Mo au plus, pour ne pas remplir la mémoire
+$("#fichierPhoto").addEventListener("change", e=>{
+  const f = e.target.files[0]; if(!f || !cibleAttentePhoto) return;
+  const cible = cibleAttentePhoto, champ = cible.champ || "photo";
+  const enregistrer = (val, msg)=>{
+    const ancien = cible.o[champ]; cible.o[champ] = val;
+    if(!sauver()) cible.o[champ] = ancien; else toast(msg);
+    cible.apres(); cibleAttentePhoto=null;
+  };
+  const r = new FileReader();
+  if(f.type==="image/gif"){
+    if(f.size > GIF_MAX){ toast("⚠️ Ce GIF est trop lourd ("+Math.round(f.size/1024)+" Ko, maximum "+Math.round(GIF_MAX/1024)+" Ko). Choisissez un GIF plus petit ou plus court."); cibleAttentePhoto=null; return; }
+    r.onload = ()=>enregistrer(r.result, "🎞️ GIF animé enregistré ("+Math.round(f.size/1024)+" Ko)");
+    r.readAsDataURL(f); return;
+  }
+  r.onload = ()=>{
+    const img = new Image();
+    img.onload = ()=>{
+      let cv;
+      if(cible.carre){ // logo : carré, recadré au centre
+        const n=512, c=Math.min(img.width,img.height); cv=document.createElement("canvas"); cv.width=cv.height=n;
+        cv.getContext("2d").drawImage(img,(img.width-c)/2,(img.height-c)/2,c,c,0,0,n,n);
+      } else {
+        const max=640, s=Math.min(1, max/Math.max(img.width,img.height));
+        cv=document.createElement("canvas"); cv.width=Math.round(img.width*s); cv.height=Math.round(img.height*s);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+      }
+      enregistrer(cv.toDataURL("image/jpeg",0.82), cible.carre ? "✅ Logo enregistré" : "📷 Photo enregistrée");
+    };
+    img.onerror = ()=>toast("Cette image ne peut pas être lue.");
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+
+/* --- Onglet Journées --- */
+let progEdite = "semaine";
+const NOMS_PROG = {semaine:"Jours de Petites Tables", weekend:"Week-end / maison"};
+function ongletJournee(C){
+  const progs = Object.keys(D.programmes);
+  const liste = D.programmes[progEdite].slice().sort((a,b)=>a.heure.localeCompare(b.heure));
+  C.innerHTML = '<div class="section"><h2 id="secMoments">🕐 Les moments de la journée</h2>'+
+    '<p class="aide">Touchez un moment pour le modifier : heure, nom, phrase lue, émoji ou photo, couleur. Les moments se rangent tout seuls dans l\'ordre des heures. Tout est enregistré tout de suite.</p>'+
+    '<div class="ligne" style="margin-bottom:12px">'+progs.map(p=>'<button class="onglet '+(p===progEdite?'actif':'')+'" data-p="'+p+'">'+esc(NOMS_PROG[p]||p)+'</button>').join("")+'</div>'+
+    liste.map(m=>editeurHTML(m,{
+      titre:o=>o.heure.replace(":","h")+" · "+o.nom, supprimer:true,
+      lignes:o=>'<label>Heure</label><input type="time" data-f="heure" value="'+esc(o.heure)+'">'+
+                '<label>Nom</label><input type="text" data-f="nom" value="'+esc(o.nom)+'">'+
+                '<label>Phrase lue</label><textarea data-f="phrase">'+esc(o.phrase)+'</textarea>'
+    })).join("")+
+    '<button class="btn v" id="ajMoment">➕ Ajouter un moment</button> '+
+    '<button class="btn" id="copieProg">📋 Copier ces moments vers l\'autre journée</button></div>';
+  C.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ progEdite=b.dataset.p; ongletJournee(C); });
+  const re = ()=>ongletJournee(C);
+  brancherEditeurs(C, (id,suppr)=>{ const L=D.programmes[progEdite], i=L.findIndex(m=>m.id===id); if(suppr){ L.splice(i,1); return; } return L[i]; }, re, o=>o.phrase);
+  $("#ajMoment").onclick = ()=>{ const nm=M("12:00","Nouveau moment","C'est l'heure de…","etoile","#4F6D8A"); ouverts.add(nm.id); D.programmes[progEdite].push(nm); sauver(); re(); toast("Moment ajouté à 12h00 : changez-le ci-dessous."); };
+  $("#copieProg").onclick = async ()=>{
+    const autre = progs.find(p=>p!==progEdite);
+    if(await demander("Remplacer tous les moments de « "+esc(NOMS_PROG[autre]||autre)+" » par ceux-ci ?","Remplacer",true)){
+      D.programmes[autre] = D.programmes[progEdite].map(m=>({...m, id:nid()})); sauver(); toast("✅ Copié");
+    }
+  };
+}
+
+/* --- Onglet Demain --- */
+function periodesExc(){ // regroupe les jours exceptionnels qui se suivent, avec le même type
+  const ks=Object.keys(D.exceptions).sort(), P=[];
+  ks.forEach(k=>{ const last=P[P.length-1]; if(last){ const n=new Date(last.au+"T12:00"); n.setDate(n.getDate()+1); if(cleJour(n)===k && D.exceptions[k]===last.type){ last.au=k; last.jours.push(k); return; } } P.push({du:k, au:k, type:D.exceptions[k], jours:[k]}); });
+  return P;
+}
+function ongletDemain(C){
+  const opt = sel => D.types.map(t=>'<option value="'+t.id+'" '+(t.id===sel?'selected':'')+'>'+esc(t.nom)+'</option>').join("");
+  const dem = new Date(); dem.setDate(dem.getDate()+1);
+  const exc = Object.keys(D.exceptions).sort();
+  C.innerHTML = '<div class="section"><h2>🌙 Se repérer : « demain »</h2>'+
+    '<div class="bloc"><b>Demain ('+JOURS[dem.getDay()]+' '+dateFr(dem)+') :</b> '+esc(typeDuJour(dem).phraseDemain)+'</div>'+
+    '<h3 id="secDodos">🌙 Compteur de dodos</h3><div class="bloc">'+
+      '<p class="aide">Montre à Enrick combien de fois il doit dormir avant de retourner à son lieu préféré, avec des lunes 🌙 et une phrase lue à voix haute. Aujourd\'hui : '+(dodosAvant()?esc(phraseDodos(dodosAvant())):'aucun jour prévu dans les 60 jours')+'</p>'+
+      '<label class="switch"><input type="checkbox" id="dActif" '+(D.dodos.actif?'checked':'')+'> Afficher le compteur sur l\'écran « Demain »</label>'+
+      '<label class="switch"><input type="checkbox" id="dMaint" '+(D.dodos.surMaintenant?'checked':'')+'> L\'afficher aussi sous « Maintenant »</label>'+
+      '<div class="grille" style="margin-top:8px"><label>Compter jusqu\'à</label><select id="dType">'+opt(D.dodos.type)+'</select>'+
+      '</div>'+
+      '<h3 id="secDodoPhrase" style="margin-top:14px">Phrases dites à voix haute</h3>'+
+      '<p class="aide">Écrivez <b>X</b> à la place du nombre : « Tu dors encore X fois » devient « Tu dors encore 3 fois ». Une phrase pour 1 dodo (la veille), une pour plusieurs.</p>'+
+      '<div class="grille"><label>1 dodo</label><textarea id="dP1" rows="3">'+esc(D.dodos.phrase1||DODO_1)+'</textarea>'+
+      '<label>Plusieurs dodos</label><textarea id="dPN" rows="3">'+esc(D.dodos.phraseN||DODO_N)+'</textarea></div>'+
+      '<p class="meta" style="margin-top:10px">Modèles tout prêts :</p><div class="ligne">'+DODO_MODELES.map((m,i)=>'<button class="btn s" data-modele="'+i+'">'+esc(m[1].replace(/\bX\b/,"3"))+'</button>').join("")+'</div>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn s" id="dEcoute1">🔊 Écouter « 1 dodo »</button><button class="btn s" id="dEcouteN">🔊 Écouter « 3 dodos »</button></div>'+
+    '</div>'+
+    '<h3 id="secJours">Chaque jour de la semaine</h3><div class="bloc"><div class="grille">'+
+    [1,2,3,4,5,6,0].map(j=>'<label>'+JOURS[j]+'</label><select data-jour="'+j+'">'+opt(D.jours[j])+'</select>').join("")+'</div></div>'+
+    '<h3 id="secExc">Jours exceptionnels (vacances, jour férié…)</h3><div class="bloc">'+
+    (exc.length? '<table class="tab">'+periodesExc().map(p=>{const t=D.types.find(x=>x.id===p.type); const a=new Date(p.du+"T12:00"), b=new Date(p.au+"T12:00"); return '<tr><td>'+(p.du===p.au ? JOURS[a.getDay()]+' '+dateFr(a) : 'Du '+JOURS[a.getDay()].toLowerCase()+' '+dateFr(a)+'<br>au '+JOURS[b.getDay()].toLowerCase()+' '+dateFr(b)+' <span class="meta">('+p.jours.length+' jours)</span>')+'</td><td>'+esc(t?t.nom:"?")+'</td><td><button class="btn s d" data-per="'+p.du+'|'+p.au+'">🗑</button></td></tr>';}).join("")+'</table>' : '<p class="aide">Aucun jour exceptionnel.</p>')+
+    '<p style="margin:12px 0 6px"><b>Ajouter une période</b> <span class="meta">(vacances : du premier au dernier jour à la maison)</span></p>'+
+    '<div class="grille"><label>Du</label><input type="date" id="excDu"><label>Au</label><input type="date" id="excAu"><label>Ce sera</label><select id="excType">'+opt("maison")+'</select></div>'+
+    '<div class="boutons" style="justify-content:flex-start"><button class="btn s v" id="excAj">➕ Ajouter la période</button></div>'+
+    '<p class="aide">Pour un seul jour, mettez la même date dans « Du » et « Au ».</p></div>'+
+    '<h3 id="secJoursBarrer">🖍️ Jours à barrer (tâche du réveil)</h3><div class="bloc">'+
+      '<p class="aide">Pendant le week-end et les vacances, une file de jours en colonne, du haut vers le bas, jusqu\'au retour aux Petites Tables. Chaque matin, Enrick touche le jour d\'hier : il est barré en orange fluo et la voix dit combien de dodos il reste.</p>'+
+      '<label class="switch"><input type="checkbox" id="calActif" '+(D.calendrier.actif?'checked':'')+'> Afficher les jours à barrer</label>'+
+      '<label class="switch"><input type="checkbox" id="calMatin" '+(D.calendrier.rappelMatin?'checked':'')+'> Rappel « Barre le jour d\'hier » en haut de « Maintenant »</label>'+
+      '<p class="aide">'+(fileJours() ? 'En ce moment : '+fileJours().length+' jours dans la file.' : 'En ce moment, pas de file (aujourd\'hui est un jour de Petites Tables).')+'</p>'+
+      '<div class="grille" style="margin:8px 0"><label>Le matin du retour</label><input type="text" id="calRetour" value="'+esc(D.dodos.phraseRetour||RETOUR_DEFAUT)+'"></div>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn s p" id="calDemo">👁 Aperçu avec un exemple</button><button class="btn s p" id="calDemoM">👁 Aperçu du bandeau du matin</button><button class="btn s" id="calRaz">Effacer les jours barrés</button></div>'+
+      '<p class="aide">L\'aperçu montre une file d\'exemple (hier à barrer), même un jour de Petites Tables. Rien n\'est enregistré. « Retour au test » ou l\'appui sur le logo ramène ici.</p>'+
+    '</div>'+
+    '<h3 id="secTypes">Les types de journée</h3><p class="aide">La phrase de « demain » est lue à voix haute. Une vraie photo du lieu est souvent plus parlante qu\'un émoji. « Moments » indique quelle liste de moments utiliser ce jour-là.</p>'+
+    D.types.map(t=>editeurHTML(t,{
+      titre:o=>o.nom, supprimer:D.types.length>1,
+      lignes:o=>(!o.photo ? '<label></label><div class="aide" style="margin:0">'+(momentPourType(o) ? '📷 Pas de photo ici : « Demain » montre la photo du moment « '+esc(momentPourType(o).nom)+' ».' : '📷 Pas de photo ici : « Demain » montre l\'émoji. Ajoutez une photo ci-dessous.')+'</div>' : '')+
+                '<label>Nom</label><input type="text" data-f="nom" value="'+esc(o.nom)+'">'+
+                '<label>Phrase « demain »</label><textarea data-f="phraseDemain">'+esc(o.phraseDemain)+'</textarea>'+
+                '<label>Moments</label><select data-f="programme">'+Object.keys(D.programmes).map(p=>'<option value="'+p+'" '+(p===o.programme?'selected':'')+'>'+esc(NOMS_PROG[p]||p)+'</option>').join("")+'</select>'
+    })).join("")+
+    '<button class="btn v" id="ajType">➕ Ajouter un type de journée (ex. : chez Mamie)</button></div>';
+  const re = ()=>ongletDemain(C);
+  C.querySelectorAll("[data-jour]").forEach(s=>s.onchange=()=>{ D.jours[s.dataset.jour]=s.value; sauver(); re(); });
+  $("#dActif").onchange = e=>{ D.dodos.actif=e.target.checked; sauver(); };
+  $("#dMaint").onchange = e=>{ D.dodos.surMaintenant=e.target.checked; sauver(); };
+  $("#dType").onchange = e=>{ D.dodos.type=e.target.value; sauver(); re(); };
+  $("#dP1").onchange = e=>{ D.dodos.phrase1=e.target.value.trim()||DODO_1; sauver(); toast("✅ Phrase enregistrée"); };
+  $("#dPN").onchange = e=>{ const v=e.target.value.trim()||DODO_N; D.dodos.phraseN=v; sauver(); toast(/\bX\b/.test(v) ? "✅ Phrase enregistrée" : "⚠️ Phrase enregistrée, mais sans X : le nombre ne sera pas dit."); };
+  C.querySelectorAll("[data-modele]").forEach(b=>b.onclick=()=>{ const m=DODO_MODELES[+b.dataset.modele]; D.dodos.phrase1=m[0]; D.dodos.phraseN=m[1]; sauver(); re(); setTimeout(()=>{ const el=document.getElementById("secDodoPhrase"); if(el) el.scrollIntoView({block:"center"}); },50); toast("✅ Modèle choisi : vous pouvez encore le modifier."); });
+  $("#dEcoute1").onclick = ()=>dire(phraseDodos(1), true);
+  $("#dEcouteN").onclick = ()=>dire(phraseDodos(3), true);
+  C.querySelectorAll("[data-per]").forEach(b=>b.onclick=async ()=>{ const [du,au]=b.dataset.per.split("|"); if(await demander("Retirer cette période ?","Retirer",true)){ Object.keys(D.exceptions).forEach(k=>{ if(k>=du && k<=au) delete D.exceptions[k]; }); sauver(); re(); } });
+  $("#excDu").onchange = ()=>{ if(!$("#excAu").value || $("#excAu").value<$("#excDu").value) $("#excAu").value=$("#excDu").value; };
+  $("#excAj").onclick = ()=>{
+    const du=$("#excDu").value, au=$("#excAu").value||du;
+    if(!du){ toast("Choisissez la date de début."); return; }
+    if(au<du){ toast("La date de fin est avant la date de début."); return; }
+    const d=new Date(du+"T12:00"), f=new Date(au+"T12:00"); let n=0;
+    while(d<=f && n<370){ D.exceptions[cleJour(d)]=$("#excType").value; d.setDate(d.getDate()+1); n++; }
+    sauver(); re(); toast("✅ "+n+" jour"+(n>1?"s":"")+" ajouté"+(n>1?"s":""));
+  };
+  $("#calActif").onchange = e=>{ D.calendrier.actif=e.target.checked; sauver(); };
+  $("#calMatin").onchange = e=>{ D.calendrier.rappelMatin=e.target.checked; sauver(); };
+  $("#calRetour").onchange = e=>{ D.dodos.phraseRetour=e.target.value.trim()||RETOUR_DEFAUT; sauver(); toast("✅ Phrase enregistrée"); };
+  $("#calDemo").onclick = ()=>{ voirDansCarnet({enfant:"jours", demo:true}); };
+  $("#calDemoM").onclick = ()=>{ voirDansCarnet({enfant:"maintenant", demo:true}); };
+  $("#calRaz").onclick = async ()=>{ if(await demander("Effacer tous les jours barrés ?","Effacer",true)){ D.barres={}; sauver(); toast("Jours barrés effacés"); } };
+  brancherEditeurs(C, (id,suppr)=>{
+    const i=D.types.findIndex(t=>t.id===id);
+    if(suppr){ const rempl=D.types.find(t=>t.id!==id).id;
+      for(const j in D.jours) if(D.jours[j]===id) D.jours[j]=rempl;
+      for(const k in D.exceptions) if(D.exceptions[k]===id) D.exceptions[k]=rempl;
+      D.types.splice(i,1); return; }
+    return D.types[i];
+  }, re, o=>o.phraseDemain);
+  $("#ajType").onclick = ()=>{ const t={id:nid(), nom:"Nouveau type", phraseDemain:"Demain, tu vas…", picto:"etoile", emoji:"", couleur:"#4F6D8A", photo:null, programme:"weekend"}; ouverts.add(t.id); D.types.push(t); sauver(); re(); };
+}
+
+/* --- Onglet Paramètres --- */
+function infoDate(x){ if(!x) return "—"; const d=new Date(x.date); return dateFr(d)+" à "+heureFr(d)+" par "+esc(x.nom||"?")+(x.fichier?'<br><span class="meta">'+esc(x.fichier)+'</span>':''); }
+function v1Presente(){ try{ const t=localStorage.getItem(CLE_V1); return t ? JSON.parse(t) : null; }catch(e){ return null; } }
+function ongletReglages(C){
+  const v1 = v1Presente();
+  C.innerHTML = '<div class="section"><h2>⚙️ Paramètres</h2>'+
+    '<div class="bloc"><table class="tab">'+
+      '<tr><td>Version du carnet</td><td><b>'+VERSION+'</b> (du '+DATE_VERSION+')</td></tr>'+
+      '<tr><td>Date du jour</td><td>'+JOURS[new Date().getDay()]+' '+dateFr(new Date())+'</td></tr>'+
+      '<tr><td>Dernière sauvegarde</td><td>'+infoDate(D.derniereSauvegarde)+'</td></tr>'+
+      '<tr><td>Dernière restauration</td><td>'+infoDate(D.derniereRestauration)+'</td></tr>'+
+    '</table></div>'+
+    '<h3 id="secCarnet">Le carnet</h3><div class="bloc grille">'+
+      '<label>Prénom</label><input type="text" id="pPrenom" value="'+esc(D.enfant)+'">'+
+      '<label>Nom du carnet</label><input type="text" id="pNom" value="'+esc(D.carnetNom)+'">'+
+      '<label id="secTheme">Thème (administrateur)</label><select id="pTheme">'+[["clair","Clair"],["sombre","Sombre"],["auto","Comme le téléphone"]].map(([k,l])=>'<option value="'+k+'" '+(D.theme===k?'selected':'')+'>'+l+'</option>').join("")+'</select>'+
+    '</div>'+
+    '<h3 id="secLogo">Logo du carnet</h3><div class="bloc"><div class="ligne"><img src="'+(D.logo||LOGO_URL)+'" alt="" style="width:72px;height:72px;border-radius:16px;object-fit:cover;box-shadow:0 1px 4px rgba(0,0,0,.2)">'+
+      '<div style="flex:1"><p class="aide" style="margin:0">C\'est le logo en haut à gauche, sur lequel on appuie 3 secondes pour entrer ici. Une photo, une image ou un GIF animé (recadré en carré).</p></div></div>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn s p" id="lgChanger">📷 '+(D.logo?'Changer':'Mettre une photo')+'</button>'+(D.logo?'<button class="btn s" id="lgOrigine">Revenir au logo d\'origine</button>':'')+'</div>'+
+      '<p class="aide">Icône de l\'application : une fois le carnet en ligne, ces deux fichiers remplacent ceux du dossier sur GitHub (voir l\'aide-mémoire).</p>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn s" data-icone="192">⬇️ icone-192.png</button><button class="btn s" data-icone="512">⬇️ icone-512.png</button></div></div>'+
+    '<h3 id="secEcran">Écran d\'Enrick</h3><div class="bloc">'+
+      '<p class="aide">Peu d\'éléments, pour ne pas l\'embrouiller. Par défaut : « Maintenant » et « Demain » seulement.</p>'+
+      '<label class="switch"><input type="checkbox" id="pJournee" '+(D.ecran.journee?'checked':'')+'> Montrer le bouton « Ma journée »</label>'+
+      '<label class="switch"><input type="checkbox" id="pJours" '+(D.calendrier.actif?'checked':'')+'> Jours à barrer (week-end et vacances)</label>'+
+      '<label class="switch"><input type="checkbox" id="pJoursM" '+(D.calendrier.rappelMatin?'checked':'')+'> Bandeau « Barre le jour d\'hier » le matin</label>'+
+      '<div class="grille" style="margin-top:8px"><label>Étapes passées montrées</label><select id="pAvant">'+[0,1,2,3,5,20].map(n=>'<option value="'+n+'" '+(+D.ecran.avant===n?'selected':'')+'>'+(n===20?'Toutes':n)+'</option>').join("")+'</select>'+
+      '<label>Étapes suivantes montrées</label><select id="pApres">'+[1,2,3,5,20].map(n=>'<option value="'+n+'" '+(+D.ecran.apres===n?'selected':'')+'>'+(n===20?'Toutes':n)+'</option>').join("")+'</select></div>'+
+      '<p class="aide">Ces deux réglages servent à « Ma journée ». L\'écran « Maintenant » montre toujours le moment en cours et le suivant.</p>'+
+    '</div>'+
+    '<h3 id="secVoix">Voix et boutons</h3><div class="bloc">'+
+      '<label class="switch"><input type="checkbox" id="pVoix" '+(D.voix.active?'checked':'')+'> Lecture à voix haute</label>'+
+      '<label class="switch"><input type="checkbox" id="pAuto" '+(D.voix.auto?'checked':'')+'> Lire tout seul quand il change d\'écran</label>'+
+      '<label class="switch"><input type="checkbox" id="pFini" '+(D.boutonFini?'checked':'')+'> Bouton vert « Fait »</label>'+
+      '<p style="margin:10px 0 6px"><b>Vitesse de la voix d\'Enrick</b></p><div class="ligne"><div class="seg" id="pVitSeg">'+[[0.7,"🐢 Lente"],[0.9,"Normale"],[1.15,"🐇 Rapide"]].map(([v,l])=>'<button data-vit="'+v+'" class="'+(Math.abs(D.voix.vitesse-v)<0.01?'on':'')+'">'+l+'</button>').join("")+'</div><button class="btn s" id="pTest">🔊 Tester</button></div>'+
+      '<div class="ligne" style="margin-top:8px"><span class="meta">Réglage fin</span><input type="range" id="pVit" min="0.5" max="1.4" step="0.05" value="'+D.voix.vitesse+'"><span class="meta" id="pVitVal">'+D.voix.vitesse+'</span></div>'+
+      '<p class="aide">Si aucune voix ne sort : monter le volume et vérifier que la synthèse vocale de Google (français) est installée sur le téléphone.</p>'+
+    '</div>'+
+    '<h3 id="secAdmins">Les administrateurs</h3><div class="bloc">'+
+      '<p class="aide">Les personnes qui ont le code. Pour passer la main : ajouter le nouveau nom, changer le code, lui donner la sauvegarde et le code.</p>'+
+      D.admins.map((a,i)=>'<div class="ligne" style="margin-bottom:6px"><input type="text" data-adm="'+i+'" value="'+esc(a)+'" style="flex:1"><button class="btn s d" data-admsup="'+i+'">🗑</button></div>').join("")+
+      '<button class="btn s v" id="ajAdm">➕ Ajouter un administrateur</button>'+
+    '</div>'+
+    '<h3 id="secIndice">Indice du code</h3><div class="bloc"><p class="aide">S\'affiche dans la fenêtre du code, pour aider à s\'en souvenir. Il ne doit pas donner le code.</p><input type="text" id="pIndice" value="'+esc(D.indice||"")+'" placeholder="Ex. : le prénom du chat + l\'année"></div>'+
+    '<h3 id="secVerif">Vérifier mon code</h3><div class="bloc"><p class="aide">Pour être sûre de s\'en souvenir. Rien n\'est changé.</p>'+champCode("vCode","Tapez votre code")+'<div class="err" id="vMsg"></div><button class="btn" id="vOk">Vérifier</button></div>'+
+    '<h3 id="secCode">Changer le code ou la phrase secrète</h3><div class="bloc">'+
+      champCode("cAnc","Code actuel")+'<div style="height:8px"></div>'+champCode("cN1","Nouveau code (4 caractères minimum)")+'<div style="height:8px"></div>'+champCode("cN2","Nouveau, encore une fois")+
+      '<div class="err" id="cErr"></div><button class="btn p" id="cOk">Changer le code</button>'+
+    '</div>'+
+    (v1 ? '<h3 id="secV1">Code de la V1</h3><div class="bloc"><p class="aide">La V1 est aussi ouverte dans ce navigateur'+(v1.codeHash?', avec un code.':', sans code pour l\'instant.')+' Si vous avez oublié son code, ce bouton l\'efface : à la prochaine ouverture, la V1 demandera d\'en choisir un nouveau. Le reste de la V1 ne change pas.</p>'+
+          '<button class="btn" id="razV1" '+(v1.codeHash?'':'disabled')+'>Réinitialiser le code de la V1</button></div>' : '')+
+    '<h3 id="secHist">Historique des versions</h3>'+histHTML(HISTORIQUE)+
+    '<h3 id="secRaz">Remise à zéro</h3><div class="bloc"><p class="aide">Efface tout le carnet sur ce téléphone (photos, réglages, code). Faites une sauvegarde avant.</p><button class="btn d" id="raz">Tout effacer</button></div>'+
+  '</div>';
+  brancherOeil(C);
+  const re = ()=>ongletReglages(C);
+  $("#pPrenom").onchange = e=>{ D.enfant=e.target.value.trim()||"Enrick"; sauver(); appliquerIdentite(); re(); };
+  $("#pNom").onchange = e=>{ D.carnetNom=e.target.value.trim()||"Ma journée"; sauver(); appliquerIdentite(); };
+  $("#pTheme").onchange = e=>{ D.theme=e.target.value; sauver(); $("#admin").classList.toggle("sombre", D.theme==="sombre" || (D.theme==="auto" && matchMedia("(prefers-color-scheme: dark)").matches)); };
+  $("#pVoix").onchange = e=>{ D.voix.active=e.target.checked; sauver(); };
+  $("#pAuto").onchange = e=>{ D.voix.auto=e.target.checked; sauver(); };
+  $("#pFini").onchange = e=>{ D.boutonFini=e.target.checked; sauver(); };
+  $("#pVit").onchange = e=>{ D.voix.vitesse=+e.target.value; sauver(); re(); };
+  C.querySelectorAll("[data-vit]").forEach(b=>b.onclick=()=>{ D.voix.vitesse=+b.dataset.vit; sauver(); dire("Bonjour "+D.enfant+". C'est l'heure du goûter.", true); re(); });
+  $("#lgChanger").onclick = ()=>{ cibleAttentePhoto = {o:D, champ:"logo", carre:true, apres:()=>{ appliquerIdentite(); re(); }}; $("#fichierPhoto").value=""; $("#fichierPhoto").click(); };
+  if($("#lgOrigine")) $("#lgOrigine").onclick = async ()=>{ if(await demander("Revenir au logo d'origine ?","Oui")){ D.logo=null; sauver(); appliquerIdentite(); re(); } };
+  C.querySelectorAll("[data-icone]").forEach(b=>b.onclick=()=>exporterIcone(+b.dataset.icone));
+  $("#pJournee").onchange = e=>{ D.ecran.journee=e.target.checked; sauver(); };
+  $("#pJours").onchange = e=>{ D.calendrier.actif=e.target.checked; sauver(); toast(e.target.checked?"🖍️ Jours à barrer activés":"Jours à barrer désactivés"); };
+  $("#pJoursM").onchange = e=>{ D.calendrier.rappelMatin=e.target.checked; sauver(); };
+  $("#pAvant").onchange = e=>{ D.ecran.avant=+e.target.value; sauver(); };
+  $("#pApres").onchange = e=>{ D.ecran.apres=+e.target.value; sauver(); };
+  $("#pIndice").onchange = e=>{ D.indice=e.target.value.trim(); sauver(); toast("💡 Indice enregistré"); };
+  $("#pTest").onclick = ()=>dire("Bonjour "+D.enfant+". C'est l'heure du goûter.", true);
+  C.querySelectorAll("[data-adm]").forEach(i=>i.onchange=()=>{ D.admins[+i.dataset.adm]=i.value.trim(); sauver(); });
+  C.querySelectorAll("[data-admsup]").forEach(b=>b.onclick=async ()=>{ if(await demander("Retirer « "+esc(D.admins[+b.dataset.admsup])+" » de la liste ?<br><br>Pensez aussi à changer le code.","Retirer",true)){ D.admins.splice(+b.dataset.admsup,1); sauver(); re(); } });
+  $("#ajAdm").onclick = ()=>{ D.admins.push(""); sauver(); re(); };
+  $("#vOk").onclick = async ()=>{ const ok = await verifierCode($("#vCode").value); const m=$("#vMsg"); m.style.color = ok ? "#2F6F4F" : "#B42318"; m.textContent = ok ? "✅ C'est le bon code." : "✗ Ce n'est pas le bon code."; $("#vCode").value=""; };
+  $("#cOk").onclick = async ()=>{
+    const err=$("#cErr");
+    if(!(await verifierCode($("#cAnc").value))){ err.textContent="Le code actuel n'est pas bon."; return; }
+    const a=$("#cN1").value, b=$("#cN2").value;
+    if(a.trim().length<4){ err.textContent="Au moins 4 caractères."; return; }
+    if(a!==b){ err.textContent="Les deux nouveaux codes ne sont pas pareils."; return; }
+    D.codeHash = await hacher(a); sauver(); montrerCodeANoter(a, re);
+  };
+  if($("#razV1")) $("#razV1").onclick = async ()=>{
+    if(await demander("Effacer le code de la V1 ? À sa prochaine ouverture, la V1 demandera de choisir un nouveau code.","Effacer le code",true)){
+      const d=v1Presente(); if(d){ d.codeHash=null; localStorage.setItem(CLE_V1, JSON.stringify(d)); } toast("✅ Code de la V1 effacé. Rouvrez la V1 pour en choisir un nouveau."); re();
+    }
+  };
+  $("#raz").onclick = async ()=>{ if(await demander("Effacer <b>tout</b> le carnet V2 sur ce téléphone ? Cette action ne peut pas être annulée.","Tout effacer",true)){ localStorage.removeItem(CLE); location.reload(); } };
+}
+
+/* --- Onglet Sauvegarde --- */
+function nomQui(){ return D.admins.filter(Boolean).map(a=>'<option>'+esc(a)+'</option>').join("") + '<option>Autre</option>'; }
+function ongletSauvegarde(C){
+  C.innerHTML = '<div class="section"><h2>💾 Sauvegarde et restauration</h2>'+
+    '<p class="aide">Tout le carnet (moments, photos, réglages, code protégé) est rangé <b>dans ce téléphone seulement</b>. Si le navigateur est effacé, tout est perdu sans sauvegarde. Rangez le fichier de sauvegarde <b>et le code</b> dans un endroit sûr (Drive, clé USB, enveloppe).</p>'+
+    '<div class="bloc"><h3 style="margin-top:0" id="secSauv">Faire une sauvegarde</h3>'+
+      '<div class="grille"><label>Qui sauvegarde ?</label><select id="sQui">'+nomQui()+'</select></div>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn p" id="sOk">⬇️ Télécharger la sauvegarde</button></div>'+
+      '<p class="aide">Dernière sauvegarde : '+infoDate(D.derniereSauvegarde)+'</p></div>'+
+    '<div class="bloc"><h3 style="margin-top:0" id="secRest">Restaurer une sauvegarde</h3>'+
+      '<p class="aide">Remplace tout le contenu actuel par celui du fichier. Le code redevient celui de la sauvegarde. Une sauvegarde de la V1 peut aussi être restaurée ici.</p>'+
+      '<div class="grille"><label>Qui restaure ?</label><select id="rQui">'+nomQui()+'</select></div>'+
+      '<div class="boutons" style="justify-content:flex-start"><button class="btn" id="rOk">⬆️ Choisir un fichier de sauvegarde</button></div>'+
+      '<p class="aide">Dernière restauration : '+infoDate(D.derniereRestauration)+'</p></div>'+
+    '<p class="aide">Mémoire utilisée : environ '+Math.round((localStorage.getItem(CLE)||"").length/1024)+' Ko (limite habituelle : environ 5 000 Ko).</p>'+
+  '</div>';
+  $("#sOk").onclick = ()=>{
+    const qui=$("#sQui").value, d=new Date();
+    const nom = VERSION+FICHIER+"_sauvegarde_"+cleJour(d)+"_"+heureFr(d)+".json";
+    if(sessionAdmin){ enregistrerSession(sessionAdmin); sessionAdmin.debut=Date.now(); } // la séance en cours est enregistrée aussi
+    D.derniereSauvegarde = {date:d.toISOString(), nom:qui, fichier:nom}; sauver();
+    const blob = new Blob([JSON.stringify({application:"Carnet Enrick", versionCarnet:VERSION, exporteLe:d.toISOString(), donnees:D}, null, 1)], {type:"application/json"});
+    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    toast("✅ Sauvegarde téléchargée (dossier Téléchargements)"); afficherAdmin("sauvegarde");
+  };
+  $("#rOk").onclick = ()=>{ $("#fichierSauv").dataset.qui=$("#rQui").value; $("#fichierSauv").value=""; $("#fichierSauv").click(); };
+}
+/* Une sauvegarde V1 n'a pas de pictogrammes : on garde ses émojis */
+function migrer(nd){
+  const fix = o=>{ if(o.picto===undefined){ o.picto="etoile"; } if(o.emoji===undefined) o.emoji=""; };
+  Object.values(nd.programmes||{}).forEach(L=>L.forEach(fix)); (nd.types||[]).forEach(fix);
+  return nd;
+}
+$("#fichierSauv").addEventListener("change", e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const qui = e.target.dataset.qui || "?";
+  const r=new FileReader();
+  r.onload = async ()=>{
+    let obj; try{ obj=JSON.parse(r.result); }catch(x){ toast("Ce fichier n'est pas une sauvegarde valide."); return; }
+    const nd = obj && obj.donnees;
+    if(!nd || !nd.programmes || !nd.types){ toast("Ce fichier n'est pas une sauvegarde du carnet d'Enrick."); return; }
+    const d = obj.exporteLe ? new Date(obj.exporteLe) : null;
+    if(!(await demander("Restaurer la sauvegarde"+(obj.versionCarnet?" ("+esc(obj.versionCarnet)+")":"")+(d?" du "+dateFr(d)+" à "+heureFr(d):"")+" ? Le contenu actuel sera remplacé.","Restaurer",true))) return;
+    const ancien = JSON.stringify(D);
+    const garde = {tests:D.tests, vueVersion:D.vueVersion};
+    D = migrer(nd); completer(); Object.assign(D, garde);
+    D.derniereRestauration = {date:new Date().toISOString(), nom:qui, fichier:f.name};
+    if(!sauver()){ D = JSON.parse(ancien); return; }
+    appliquerIdentite(); toast("✅ Sauvegarde restaurée"); afficherAdmin("sauvegarde");
+  };
+  r.readAsText(f);
+});
+
+/* --- Onglet Aide-mémoire : parties numérotées et repliables --- */
+function ongletAide(C){
+  const P = [
+    ["entrer","🔒 Entrer dans l'espace administrateur", '<p>Appuyer <b>3 secondes</b> sur le logo en haut à gauche (un cercle doré se remplit), puis taper le code. 👁 montre ce que l\'on tape. Après 5 erreurs, il faut attendre 1 minute. L\'espace se referme seul après 5 minutes sans activité.</p>'],
+    ["epingle","📱 Pour qu'il reste dans le carnet : l'épinglage d'écran (Android)", '<ol><li>Une seule fois : <b>Paramètres</b> du téléphone › <b>Sécurité</b> (ou « Sécurité et confidentialité » › « Autres paramètres de sécurité ») › <b>Épinglage d\'application</b> : l\'activer, et cocher « Demander le code avant de désépingler ».</li><li>Ouvrir le carnet, puis le bouton <b>carré</b> des applis récentes (ou glisser du bas vers le haut et maintenir).</li><li>Toucher l\'icône en haut de la fenêtre du carnet › <b>Épingler</b>.</li><li>Pour sortir : maintenir <b>Retour</b> + <b>Applis récentes</b> (ou glisser vers le haut et maintenir), puis taper le code du téléphone.</li></ol><p class="aide">Les noms des menus changent selon la marque. Chercher « épingl » dans la recherche des Paramètres.</p>'],
+    ["test","🧪 Nouvelle version : la fiche de test", '<p>À chaque nouvelle version, les nouveautés s\'affichent une fois, puis la fiche de test revient à chaque entrée dans l\'espace administrateur tant que toutes les étapes ne sont pas testées. Onglet 🧪 Test, à tout moment. À la fin : « 📋 Copier mes remarques » et coller le texte dans la conversation avec Claude.</p>'],
+    ["code","🔑 Le code et la passation", '<ul><li>Le code est connu de : '+esc(D.admins.filter(Boolean).join(", ")||"—")+'.</li><li>Le noter sur papier, dans une enveloppe fermée rangée avec les papiers importants, <b>avec</b> la dernière sauvegarde (clé USB ou Drive).</li><li>Un doute ? Paramètres › « Vérifier mon code ».</li><li>Passer la main : ajouter le nouvel administrateur, changer le code, lui donner la sauvegarde et le code.</li><li>Code perdu : restaurer une sauvegarde dont on connaît le code (le code revient avec elle).</li></ul>'],
+    ["sauv","💾 Sauvegarde", '<p>Une sauvegarde après chaque changement important (photos, heures), et au moins une fois par semaine, rangée dans le Drive. Un bandeau rappelle si la dernière date de plus de 7 jours.</p>'],
+    ["maj","🔄 Recevoir une nouvelle version", '<ol><li>Faire une sauvegarde dans la version actuelle.</li><li>Ouvrir le nouveau fichier (ex. V6Carnet_Enrick.html) dans Chrome.</li><li>Si le carnet est vide : onglet Sauvegarde › Restaurer.</li><li>Faire la fiche de test.</li></ol>'],
+    ["enligne","🌐 Mettre le carnet en ligne (GitHub Pages), comme le Carnet Pilote", '<p>En ligne, le carnet devient une vraie application sur le téléphone, avec son icône, et il s\'ouvre même sans Internet. Les données (moments, photos, code) restent dans le téléphone : elles ne vont pas sur Internet.</p><ol>'+
+      '<li>Sur l\'ordinateur, aller sur <b>github.com</b> avec le compte des carnets (e-mail perso pour un carnet perso).</li>'+
+      '<li>Créer un dépôt (« New repository ») nommé par exemple <b>carnet-enrick</b>, en <b>Public</b>.</li>'+
+      '<li>« Add file › Upload files » : déposer les fichiers du dossier <b>Vx-en-ligne</b> fourni par Claude (index.html, manifest.json, sw.js, icone-192.png, icone-512.png), puis « Commit changes ».</li>'+
+      '<li>Settings › <b>Pages</b> › Source « Deploy from a branch », branche <b>main</b>, dossier « / (root) », Save.</li>'+
+      '<li>Attendre 2 à 5 minutes. L\'adresse ressemble à <b>carnet-personnalise.github.io/<wbr>carnet-enrick/</b>.</li>'+
+      '<li>Sur le téléphone d\'Enrick : ouvrir l\'adresse dans Chrome, menu ⋮ › <b>Installer l\'application</b> (ou « Ajouter à l\'écran d\'accueil »).</li>'+
+      '<li>Le carnet en ligne démarre vide : dans l\'ancien carnet, faire une sauvegarde, puis dans le nouveau, onglet Sauvegarde › Restaurer.</li>'+
+      '<li>Logo personnalisé : dans Paramètres › Logo du carnet, télécharger icone-192.png et icone-512.png, puis les déposer sur GitHub à la place des anciennes. Sur le téléphone, désinstaller puis réinstaller l\'application pour voir la nouvelle icône.</li>'+
+      '<li>Nouvelle version : sur GitHub, remplacer index.html et sw.js, attendre 2 à 5 minutes, puis fermer et rouvrir l\'application.</li></ol>'+
+      '<p class="aide">Le fichier en ligne est public : rien de personnel ni de médical dedans. Claude enlève le prénom et le nom de l\'association des valeurs de départ avant la mise en ligne. L\'empreinte digitale pour l\'espace administrateur deviendra possible une fois en ligne.</p>'],
+    ["interdit","⚠️ À ne pas mettre dans le carnet", '<p>Pas de données médicales détaillées, de codes bancaires ni de mots de passe.</p>'],
+    ["ia","🤖 Pensées en vrac", '<p>Une idée pour améliorer le carnet ? La dicter à l\'assistant IA paramétré (Claude, projet « CNP Enrick ») : capturer, trier le lendemain, 3 priorités maximum.</p>']
+  ];
+  C.innerHTML = '<div class="section"><h2>📌 Aide-mémoire</h2><p class="aide">Touchez un titre pour l\'ouvrir. Le carnet se souvient de ce qui est ouvert.</p>'+
+    P.map(([k,t,h],i)=>'<details class="acc" id="aide-'+k+'" data-k="'+k+'"'+(D.ui.aide[k]?' open':'')+'><summary>'+(i+1)+'. '+t+'</summary><div>'+h+'</div></details>').join("")+'</div>';
+  C.querySelectorAll("details.acc").forEach(d=>d.addEventListener("toggle", ()=>{ D.ui.aide[d.dataset.k]=d.open; sauver(); }));
+}
+
+/* --- Onglet Journal --- */
+function ongletJournal(C){
+  const L = D.journal.slice(0,60), auj = cleJour(new Date());
+  const tot = f => D.journal.filter(f).reduce((s,j)=>s+j.duree,0);
+  const lim7 = Date.now()-7*86400000;
+  C.innerHTML = '<div class="section"><h2>📖 Journal des ouvertures</h2>'+
+    '<p class="aide">Chaque ouverture est notée avec sa durée (« Visite » = carnet ouvert ; « Espace administrateur » = temps dans les réglages). Après 30 minutes sans toucher l\'écran, le chronomètre s\'arrête.</p>'+
+    '<div class="bloc"><table class="tab"><tr><th></th><th>Visites</th><th>Espace administrateur</th></tr>'+
+      '<tr><td>Aujourd\'hui</td><td>'+dureeHM(tot(j=>cleJour(new Date(j.debut))===auj && j.type==="Visite"))+'</td><td>'+dureeHM(tot(j=>cleJour(new Date(j.debut))===auj && j.type!=="Visite"))+'</td></tr>'+
+      '<tr><td>7 jours</td><td>'+dureeHM(tot(j=>new Date(j.debut)>lim7 && j.type==="Visite"))+'</td><td>'+dureeHM(tot(j=>new Date(j.debut)>lim7 && j.type!=="Visite"))+'</td></tr>'+
+      '<tr><td>Depuis le début</td><td>'+dureeHM(tot(j=>j.type==="Visite"))+'</td><td>'+dureeHM(tot(j=>j.type!=="Visite"))+'</td></tr></table></div>'+
+    '<div class="bloc">'+(L.length?'<table class="tab"><tr><th>Date</th><th>Heure</th><th>Durée</th><th>Type</th></tr>'+
+      L.map(j=>{const d=new Date(j.debut); return '<tr><td>'+dateFr(d)+'</td><td>'+heureFr(d)+'</td><td>'+duree(j.duree)+'</td><td>'+esc(j.type)+'</td></tr>';}).join("")+'</table>':'<p class="aide">Rien pour l\'instant.</p>')+
+    '</div><button class="btn d s" id="jVider">Vider le journal</button></div>';
+  $("#jVider").onclick = async ()=>{ if(await demander("Vider le journal ?","Vider",true)){ D.journal=[]; sauver(); ongletJournal(C); } };
+}
+
+/* Icônes pour l'application (PNG carrés), à partir du logo */
+function exporterIcone(n){
+  const img = new Image();
+  img.onload = ()=>{
+    const cv=document.createElement("canvas"); cv.width=cv.height=n; const g=cv.getContext("2d");
+    const c=Math.min(img.naturalWidth||n, img.naturalHeight||n);
+    try{ g.drawImage(img,((img.naturalWidth||n)-c)/2,((img.naturalHeight||n)-c)/2,c,c,0,0,n,n); }catch(e){ g.drawImage(img,0,0,n,n); }
+    cv.toBlob(b=>{ const a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="icone-"+n+".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("⬇️ icone-"+n+".png téléchargée"); }, "image/png");
+  };
+  img.onerror = ()=>toast("Impossible de préparer l'icône.");
+  img.src = D.logo || LOGO_URL;
+}
+
+/* ---------- Démarrage ---------- */
+function appliquerIdentite(){
+  document.title = D.carnetNom;
+  const l = D.logo || LOGO_URL;
+  $("#logoImg").src = l; $("#favicon").href = l; $("#touchicon").href = l;
+  $("#prenom").textContent = D.enfant;
+}
+charger();
+appliquerIdentite();
+afficherEnfant("maintenant");
+if(!D.codeHash) setTimeout(premiereConfig, 400);
+else if(D.vueVersion!==VERSION) setTimeout(()=>{ // nouvelle version : proposer d'entrer pour voir les nouveautés et le test
+  const v = fenetre('<h2>✨ Nouvelle version '+VERSION+'</h2><p>Le carnet a été mis à jour. Les nouveautés et la fiche de test sont dans l\'espace administrateur.</p><div class="boutons"><button class="btn" id="nvPlusTard">Plus tard</button><button class="btn p" id="nvEntrer">Entrer (code)</button></div>');
+  v.querySelector("#nvPlusTard").onclick = ()=>v.remove();
+  v.querySelector("#nvEntrer").onclick = ()=>{ v.remove(); ouvrirCode(); };
+}, 600);
+/* En ligne seulement (GitHub Pages) : fonctionnement hors connexion */
+if("serviceWorker" in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
