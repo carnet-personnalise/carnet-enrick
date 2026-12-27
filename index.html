@@ -238,7 +238,7 @@ details.acc>div{padding:0 14px 14px;overflow-wrap:anywhere;word-break:break-word
    Carnet d'Enrick – V7 (GIF animés, logo personnalisé, photos de « Demain ») – fichier unique, hors ligne
    Données : localStorage du navigateur (même clé que la V2 : les réglages sont gardés)
    ========================================================= */
-const VERSION = "V8";
+const VERSION = "V9";
 const DATE_VERSION = "06/12/2026";
 const CLE = "carnetEnrick_adulte";
 const CLE_V1 = "carnetEnrick_donnees";
@@ -246,6 +246,10 @@ const FICHIER = "Carnet_Enrick";
 
 /* ---------- Historique des versions (règle commune) ---------- */
 const HISTORIQUE = [
+  {v:"V9", d:"27/12/2026", n:[
+    "🎄 Nouveaux choix : vacances de Noël 🎄, de Carnaval 🎭, de Pâques 🦀, grandes vacances 🏖️, anniversaire 🎂.",
+    "✖️ Bouton « Annuler la saisie » pour une période non enregistrée.",
+    "✏️ Bouton « Gérer ces choix » pour ajouter ou supprimer des types de journée."]},
   {v:"V8", d:"27/12/2026", n:[
     "🏖️ Type de journée « Vacances » : la phrase de « demain » parle des vacances, plus du week-end.",
     "Une période peut avoir un nom (ex. Vacances de Noël).",
@@ -299,6 +303,12 @@ const HISTORIQUE = [
 
 /* ---------- Fiche de test de la version (règle commune) ---------- */
 const TESTS = {
+  V9: [
+    {k:"Annuler la saisie", t:"Jours exceptionnels : écris un nom, mets des dates, puis touche « Annuler la saisie ». Les champs se vident et la liste ne change pas.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Vacances de Noël", t:"Ajoute une période avec « Vacances de Noël » (retire d'abord l'ancienne). « Demain » montre le sapin.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Écran Demain", t:"L'écran Demain montre le sapin et parle des vacances de Noël.", aller:{enfant:"demain"}},
+    {k:"Gérer ces choix", t:"Le bouton « Gérer ces choix » mène aux types de journée.", aller:{onglet:"demain", ancre:"secExc"}}
+  ],
   V8: [
     {k:"Période de vacances", t:"Onglet Demain, Jours exceptionnels : mets « Du » demain et « Au » dans 5 jours, puis touche « Ajouter la période ». La période apparaît dans la liste.", aller:{onglet:"demain", ancre:"secExc"}},
     {k:"Écran Demain", t:"L'écran Demain dit que demain, ce sont les vacances.", aller:{enfant:"demain"}},
@@ -500,6 +510,19 @@ function completer(){
   if(!D.migreV8){ // V8 : ajoute le type « Vacances » une seule fois
     if(!D.types.some(t=>t.id==="vac" || /^vacances$/i.test(t.nom))) D.types.push({id:"vac", nom:"Vacances", phraseDemain:"Demain, tu restes à la maison, ce sont les vacances.", picto:"", emoji:"🏖️", couleur:"#00897B", photo:null, programme:"weekend"});
     D.migreV8 = true;
+  }
+  if(!D.migreV9){ // V9 : types de vacances illustrés, ajoutés une seule fois
+    const prog = D.programmes.vacances ? "vacances" : "weekend";
+    [["vnoel","Vacances de Noël","🎄","#2E7D32","Demain, tu restes à la maison, ce sont les vacances de Noël."],
+     ["vcarn","Vacances de Carnaval","🎭","#8E24AA","Demain, tu restes à la maison, ce sont les vacances de Carnaval."],
+     ["vpaques","Vacances de Pâques","🦀","#E65100","Demain, tu restes à la maison, ce sont les vacances de Pâques."],
+     ["vete","Grandes vacances","🏖️","#0277BD","Demain, tu restes à la maison, ce sont les grandes vacances."],
+     ["anniv","Anniversaire","🎂","#C2185B","Demain, c'est un anniversaire !"]].forEach(([id,nom,emoji,couleur,phraseDemain])=>{
+      const t = D.types.find(x=>x.id===id || sansAccent(x.nom)===sansAccent(nom));
+      if(!t) D.types.push({id, nom, phraseDemain, picto:"", emoji, couleur, photo:null, programme:prog});
+      else if(!t.photo){ t.emoji=emoji; t.picto=""; }
+    });
+    D.migreV9 = true;
   }
   if(aMigrer){ // données venues de la V2
     const fix = o=>{ if(!o.photo && !o.emoji) o.emoji = PICTO_EMO[o.picto] || "⭐"; if(COUL_V2[o.couleur]) o.couleur = COUL_V2[o.couleur]; };
@@ -1102,7 +1125,7 @@ function ongletTest(C){
 }
 
 /* --- Éditeur commun (moment ou type de journée) --- */
-const EMOJIS = ["⏰","🌞","🚿","🛁","🪥","🧼","👕","👟","🥣","☕","🥐","🍞","🍽️","🍛","🥗","🍪","🍎","🍌","🧃","🚌","🚗","🚶","🏠","🏢","😴","🛏️","🌤️","🌙","📺","🎵","🎨","⚽","🏊","🧩","📱","🐶","🛒","⛪","🏖️","🎂","👨‍👩‍👦","👵","💇","🧹","❤️","⭐","🎉","✅"];
+const EMOJIS = ["⏰","🌞","🚿","🛁","🪥","🧼","👕","👟","🥣","☕","🥐","🍞","🍽️","🍛","🥗","🍪","🍎","🍌","🧃","🚌","🚗","🚶","🏠","🏢","😴","🛏️","🌤️","🌙","📺","🎵","🎨","⚽","🏊","🧩","📱","🐶","🛒","⛪","🏖️","🎂","🎄","🎭","🦀","🌊","☀️","👨‍👩‍👦","👵","💇","🧹","❤️","⭐","🎉","✅"];
 let cibleAttentePhoto = null; const ouverts = new Set();
 function editeurHTML(o, champs){
   const pictoActif = !o.photo && !o.emoji;
@@ -1205,7 +1228,7 @@ function periodesExc(){ // regroupe les jours exceptionnels qui se suivent, avec
   return P;
 }
 function ongletDemain(C){
-  const opt = sel => D.types.map(t=>'<option value="'+t.id+'" '+(t.id===sel?'selected':'')+'>'+esc(t.nom)+'</option>').join("");
+  const opt = sel => D.types.map(t=>'<option value="'+t.id+'" '+(t.id===sel?'selected':'')+'>'+(t.emoji&&!t.photo?t.emoji+' ':'')+esc(t.nom)+'</option>').join("");
   const dem = new Date(); dem.setDate(dem.getDate()+1);
   const exc = Object.keys(D.exceptions).sort();
   C.innerHTML = '<div class="section"><h2>🌙 Se repérer : « demain »</h2>'+
@@ -1229,7 +1252,7 @@ function ongletDemain(C){
     (exc.length? '<table class="tab">'+periodesExc().map(p=>{const t=D.types.find(x=>x.id===p.type); const a=new Date(p.du+"T12:00"), b=new Date(p.au+"T12:00"); return '<tr><td>'+(p.du===p.au ? JOURS[a.getDay()]+' '+dateFr(a) : 'Du '+JOURS[a.getDay()].toLowerCase()+' '+dateFr(a)+'<br>au '+JOURS[b.getDay()].toLowerCase()+' '+dateFr(b)+' <span class="meta">('+p.jours.length+' jours)</span>')+'</td><td>'+(D.nomsExc[p.du]?'<b>'+esc(D.nomsExc[p.du])+'</b><br>':'')+esc(t?t.nom:"?")+'</td><td><button class="btn s d" data-per="'+p.du+'|'+p.au+'">🗑</button></td></tr>';}).join("")+'</table>' : '<p class="aide">Aucun jour exceptionnel.</p>')+
     '<p style="margin:12px 0 6px"><b>Ajouter une période</b> <span class="meta">(vacances : du premier au dernier jour à la maison)</span></p>'+
     '<div class="grille"><label>Nom</label><input type="text" id="excNom" placeholder="Vacances de Noël"><label>Du</label><input type="date" id="excDu"><label>Au</label><input type="date" id="excAu"><label>Ce sera</label><select id="excType">'+opt(D.types.some(t=>t.id==="vac")?"vac":"maison")+'</select></div>'+
-    '<p id="excAlerte" class="bandeau cache" style="margin:10px 0">⚠️ Pas encore enregistré : touchez « Ajouter la période ».</p>'+
+    '<p><button class="btn s" id="excAnnul">✖️ Annuler la saisie</button> <button class="btn s" id="excGerer">✏️ Gérer ces choix</button></p><p id="excAlerte" class="bandeau cache" style="margin:10px 0">⚠️ Pas encore enregistré : touchez « Ajouter la période ».</p>'+
     '<div class="boutons" style="justify-content:flex-start"><button class="btn s v" id="excAj">➕ Ajouter la période</button></div>'+
     '<p class="aide">Pour un seul jour, mettez la même date dans « Du » et « Au ».</p>'+
     (D.programmes.vacances ? '<p class="aide">Les moments spécial vacances se modifient dans l\'onglet Journées, bouton « Vacances ».</p>' : (D.types.some(t=>t.id==="vac") ? '<button class="btn s" id="vacProg">🕐 Créer des moments spécial vacances</button><p class="aide">Sinon, les vacances gardent les moments du week-end.</p>' : ''))+'</div>'+
@@ -1268,6 +1291,8 @@ function ongletDemain(C){
   if(brouillonExc && brouillonExc.du) $("#excAlerte").classList.remove("cache");
   $("#excDu").onchange = ()=>{ if(!$("#excAu").value || $("#excAu").value<$("#excDu").value) $("#excAu").value=$("#excDu").value; noter(); };
   ["#excAu","#excType","#excNom"].forEach(q=>$(q).addEventListener("change", noter));
+  $("#excAnnul").onclick = ()=>{ brouillonExc=null; re(); toast("Saisie annulée"); };
+  $("#excGerer").onclick = ()=>$("#secTypes").scrollIntoView({block:"start"});
   $("#excAj").onclick = ()=>{
     const du=$("#excDu").value, au=$("#excAu").value||du, nom=$("#excNom").value.trim();
     if(!du){ toast("Choisissez la date de début."); return; }
