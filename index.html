@@ -238,7 +238,7 @@ details.acc>div{padding:0 14px 14px;overflow-wrap:anywhere;word-break:break-word
    Carnet d'Enrick – V7 (GIF animés, logo personnalisé, photos de « Demain ») – fichier unique, hors ligne
    Données : localStorage du navigateur (même clé que la V2 : les réglages sont gardés)
    ========================================================= */
-const VERSION = "V7";
+const VERSION = "V8";
 const DATE_VERSION = "06/12/2026";
 const CLE = "carnetEnrick_adulte";
 const CLE_V1 = "carnetEnrick_donnees";
@@ -246,6 +246,12 @@ const FICHIER = "Carnet_Enrick";
 
 /* ---------- Historique des versions (règle commune) ---------- */
 const HISTORIQUE = [
+  {v:"V8", d:"27/12/2026", n:[
+    "🏖️ Type de journée « Vacances » : la phrase de « demain » parle des vacances, plus du week-end.",
+    "Une période peut avoir un nom (ex. Vacances de Noël).",
+    "⚠️ Alerte si des dates sont choisies mais pas enregistrées, ou si la mémoire du téléphone est pleine.",
+    "Moments spécial vacances possibles, sinon ceux du week-end.",
+    "📖 Mode d'emploi des vacances dans l'Aide-mémoire."]},
   {v:"V7", d:"08/12/2026", n:[
     "🎞️ Les GIF animés restent animés (jusqu'à 1,2 Mo chacun). Les photos sont toujours réduites pour ne pas remplir la mémoire.",
     "Logo personnalisé : Paramètres › Logo du carnet, une photo ou un GIF à la place du soleil, avec « Revenir au logo d'origine ».",
@@ -293,6 +299,12 @@ const HISTORIQUE = [
 
 /* ---------- Fiche de test de la version (règle commune) ---------- */
 const TESTS = {
+  V8: [
+    {k:"Période de vacances", t:"Onglet Demain, Jours exceptionnels : mets « Du » demain et « Au » dans 5 jours, puis touche « Ajouter la période ». La période apparaît dans la liste.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Écran Demain", t:"L'écran Demain dit que demain, ce sont les vacances.", aller:{enfant:"demain"}},
+    {k:"Oubli du bouton", t:"Choisis des dates sans toucher « Ajouter », puis change d'onglet : un message prévient que rien n'est enregistré.", aller:{onglet:"demain", ancre:"secExc"}},
+    {k:"Mode d'emploi", t:"Aide-mémoire, « Vacances et jours spéciaux » : les étapes sont claires.", aller:{onglet:"aide", ancre:"aide-vacances"}}
+  ],
   V7: [
     {k:"GIF animé", t:"Onglet Journées : ouvre un moment, « Ajouter la photo » et choisis un GIF. Le message dit « GIF animé enregistré ». Côté Enrick, l'image bouge.", aller:{onglet:"journee", ancre:"secMoments"}},
     {k:"GIF trop lourd", t:"Si tu as un GIF de plus de 1,2 Mo : le carnet le refuse avec un message clair. Sinon, passe cette étape."},
@@ -468,6 +480,7 @@ function donneesParDefaut(){
     derniereSauvegarde: null,
     derniereRestauration: null,
     ui: {aide:{}},
+    nomsExc: {},
     creeLe: new Date().toISOString()
   };
 }
@@ -484,6 +497,10 @@ function completer(){
   const def = donneesParDefaut();
   for(const k in def){ if(D[k] === undefined) D[k] = def[k]; }
   if(!D.ui.aide) D.ui.aide = {};
+  if(!D.migreV8){ // V8 : ajoute le type « Vacances » une seule fois
+    if(!D.types.some(t=>t.id==="vac" || /^vacances$/i.test(t.nom))) D.types.push({id:"vac", nom:"Vacances", phraseDemain:"Demain, tu restes à la maison, ce sont les vacances.", picto:"", emoji:"🏖️", couleur:"#00897B", photo:null, programme:"weekend"});
+    D.migreV8 = true;
+  }
   if(aMigrer){ // données venues de la V2
     const fix = o=>{ if(!o.photo && !o.emoji) o.emoji = PICTO_EMO[o.picto] || "⭐"; if(COUL_V2[o.couleur]) o.couleur = COUL_V2[o.couleur]; };
     Object.values(D.programmes||{}).forEach(L=>L.forEach(fix)); (D.types||[]).forEach(fix);
@@ -595,7 +612,7 @@ function momentPourType(t){
 }
 function imageType(t){
   if(t.photo) return t;
-  const m = momentPourType(t);
+  const m = momentPourType(t.id==="vac" ? {nom:"maison"} : t);
   return m ? Object.assign({}, t, {photo:m.photo}) : t;
 }
 const styleC = o => 'style="--c:'+esc(o.couleur)+'"';
@@ -877,6 +894,7 @@ function entrerAdmin(){
   setTimeout(()=>{ if(D.vueVersion!==VERSION) fenetreNouveautes(); else if(testReste()) rappelTest(); }, 300);
 }
 function quitterAdmin(){
+  alerteBrouillon();
   apercu = false; demoJours = null;
   if(sessionAdmin){ enregistrerSession(sessionAdmin); sessionAdmin=null; }
   clearInterval(minuteurChrono); clearTimeout(minuteurInactif); taire(); fermerFenetres();
@@ -903,6 +921,7 @@ function afficherAdmin(o){
   document.querySelectorAll(".prenomTxt").forEach(s=>s.textContent=D.enfant);
   bandeaux(); majRetourTest();
   const C = $("#contenuAdmin");
+  if(o!=="demain") alerteBrouillon();
   ({journee:ongletJournee, demain:ongletDemain, test:ongletTest, reglages:ongletReglages, sauvegarde:ongletSauvegarde, aide:ongletAide, journal:ongletJournal})[o](C);
 }
 
@@ -918,6 +937,7 @@ function indexRecherche(){
     ["Phrase des dodos (« Tu dors encore X fois »)","phrase dodo dormir fois texte voix modifier","demain","secDodoPhrase"],
     ["Jours de la semaine (Petites Tables ou maison)","jour semaine lundi mardi mercredi jeudi vendredi samedi dimanche week-end petites tables maison","demain","secJours"],
     ["Vacances : ajouter une période (du… au…)","vacances periode ferie exception exceptionnel conge du au","demain","secExc"],
+    ["Mode d'emploi des vacances","vacances mode emploi noel aide","aide","aide-vacances"],
     ["Jours à barrer (tâche du réveil, calendrier)","calendrier barrer cocher stabilo jours grandes vacances reveil tache colonne apercu exemple","demain","secJoursBarrer"],
     ["Activer ou désactiver les jours à barrer","activer desactiver jours barrer bandeau matin afficher masquer","reglages","secEcran"],
     ["Mettre le carnet en ligne (GitHub Pages, application)","en ligne github pages internet application installer icone empreinte","aide","aide-enligne"],
@@ -1149,7 +1169,9 @@ $("#fichierPhoto").addEventListener("change", e=>{
 
 /* --- Onglet Journées --- */
 let progEdite = "semaine";
-const NOMS_PROG = {semaine:"Jours de Petites Tables", weekend:"Week-end / maison"};
+const NOMS_PROG = {semaine:"Jours de Petites Tables", weekend:"Week-end / maison", vacances:"Vacances"};
+let brouillonExc = null; // dates choisies mais pas encore enregistrées
+function alerteBrouillon(){ if(brouillonExc && brouillonExc.du) toast("⚠️ Vacances NON enregistrées : retournez dans l'onglet Demain et touchez « Ajouter la période »."); }
 function ongletJournee(C){
   const progs = Object.keys(D.programmes);
   const liste = D.programmes[progEdite].slice().sort((a,b)=>a.heure.localeCompare(b.heure));
@@ -1169,7 +1191,7 @@ function ongletJournee(C){
   brancherEditeurs(C, (id,suppr)=>{ const L=D.programmes[progEdite], i=L.findIndex(m=>m.id===id); if(suppr){ L.splice(i,1); return; } return L[i]; }, re, o=>o.phrase);
   $("#ajMoment").onclick = ()=>{ const nm=M("12:00","Nouveau moment","C'est l'heure de…","etoile","#4F6D8A"); ouverts.add(nm.id); D.programmes[progEdite].push(nm); sauver(); re(); toast("Moment ajouté à 12h00 : changez-le ci-dessous."); };
   $("#copieProg").onclick = async ()=>{
-    const autre = progs.find(p=>p!==progEdite);
+    const autre = progEdite==="weekend" ? "semaine" : "weekend";
     if(await demander("Remplacer tous les moments de « "+esc(NOMS_PROG[autre]||autre)+" » par ceux-ci ?","Remplacer",true)){
       D.programmes[autre] = D.programmes[progEdite].map(m=>({...m, id:nid()})); sauver(); toast("✅ Copié");
     }
@@ -1179,7 +1201,7 @@ function ongletJournee(C){
 /* --- Onglet Demain --- */
 function periodesExc(){ // regroupe les jours exceptionnels qui se suivent, avec le même type
   const ks=Object.keys(D.exceptions).sort(), P=[];
-  ks.forEach(k=>{ const last=P[P.length-1]; if(last){ const n=new Date(last.au+"T12:00"); n.setDate(n.getDate()+1); if(cleJour(n)===k && D.exceptions[k]===last.type){ last.au=k; last.jours.push(k); return; } } P.push({du:k, au:k, type:D.exceptions[k], jours:[k]}); });
+  ks.forEach(k=>{ const last=P[P.length-1]; if(last){ const n=new Date(last.au+"T12:00"); n.setDate(n.getDate()+1); if(cleJour(n)===k && D.exceptions[k]===last.type && (D.nomsExc[k]||"")===(D.nomsExc[last.du]||"")){ last.au=k; last.jours.push(k); return; } } P.push({du:k, au:k, type:D.exceptions[k], jours:[k]}); });
   return P;
 }
 function ongletDemain(C){
@@ -1204,11 +1226,13 @@ function ongletDemain(C){
     '<h3 id="secJours">Chaque jour de la semaine</h3><div class="bloc"><div class="grille">'+
     [1,2,3,4,5,6,0].map(j=>'<label>'+JOURS[j]+'</label><select data-jour="'+j+'">'+opt(D.jours[j])+'</select>').join("")+'</div></div>'+
     '<h3 id="secExc">Jours exceptionnels (vacances, jour férié…)</h3><div class="bloc">'+
-    (exc.length? '<table class="tab">'+periodesExc().map(p=>{const t=D.types.find(x=>x.id===p.type); const a=new Date(p.du+"T12:00"), b=new Date(p.au+"T12:00"); return '<tr><td>'+(p.du===p.au ? JOURS[a.getDay()]+' '+dateFr(a) : 'Du '+JOURS[a.getDay()].toLowerCase()+' '+dateFr(a)+'<br>au '+JOURS[b.getDay()].toLowerCase()+' '+dateFr(b)+' <span class="meta">('+p.jours.length+' jours)</span>')+'</td><td>'+esc(t?t.nom:"?")+'</td><td><button class="btn s d" data-per="'+p.du+'|'+p.au+'">🗑</button></td></tr>';}).join("")+'</table>' : '<p class="aide">Aucun jour exceptionnel.</p>')+
+    (exc.length? '<table class="tab">'+periodesExc().map(p=>{const t=D.types.find(x=>x.id===p.type); const a=new Date(p.du+"T12:00"), b=new Date(p.au+"T12:00"); return '<tr><td>'+(p.du===p.au ? JOURS[a.getDay()]+' '+dateFr(a) : 'Du '+JOURS[a.getDay()].toLowerCase()+' '+dateFr(a)+'<br>au '+JOURS[b.getDay()].toLowerCase()+' '+dateFr(b)+' <span class="meta">('+p.jours.length+' jours)</span>')+'</td><td>'+(D.nomsExc[p.du]?'<b>'+esc(D.nomsExc[p.du])+'</b><br>':'')+esc(t?t.nom:"?")+'</td><td><button class="btn s d" data-per="'+p.du+'|'+p.au+'">🗑</button></td></tr>';}).join("")+'</table>' : '<p class="aide">Aucun jour exceptionnel.</p>')+
     '<p style="margin:12px 0 6px"><b>Ajouter une période</b> <span class="meta">(vacances : du premier au dernier jour à la maison)</span></p>'+
-    '<div class="grille"><label>Du</label><input type="date" id="excDu"><label>Au</label><input type="date" id="excAu"><label>Ce sera</label><select id="excType">'+opt("maison")+'</select></div>'+
+    '<div class="grille"><label>Nom</label><input type="text" id="excNom" placeholder="Vacances de Noël"><label>Du</label><input type="date" id="excDu"><label>Au</label><input type="date" id="excAu"><label>Ce sera</label><select id="excType">'+opt(D.types.some(t=>t.id==="vac")?"vac":"maison")+'</select></div>'+
+    '<p id="excAlerte" class="bandeau cache" style="margin:10px 0">⚠️ Pas encore enregistré : touchez « Ajouter la période ».</p>'+
     '<div class="boutons" style="justify-content:flex-start"><button class="btn s v" id="excAj">➕ Ajouter la période</button></div>'+
-    '<p class="aide">Pour un seul jour, mettez la même date dans « Du » et « Au ».</p></div>'+
+    '<p class="aide">Pour un seul jour, mettez la même date dans « Du » et « Au ».</p>'+
+    (D.programmes.vacances ? '<p class="aide">Les moments spécial vacances se modifient dans l\'onglet Journées, bouton « Vacances ».</p>' : (D.types.some(t=>t.id==="vac") ? '<button class="btn s" id="vacProg">🕐 Créer des moments spécial vacances</button><p class="aide">Sinon, les vacances gardent les moments du week-end.</p>' : ''))+'</div>'+
     '<h3 id="secJoursBarrer">🖍️ Jours à barrer (tâche du réveil)</h3><div class="bloc">'+
       '<p class="aide">Pendant le week-end et les vacances, une file de jours en colonne, du haut vers le bas, jusqu\'au retour aux Petites Tables. Chaque matin, Enrick touche le jour d\'hier : il est barré en orange fluo et la voix dit combien de dodos il reste.</p>'+
       '<label class="switch"><input type="checkbox" id="calActif" '+(D.calendrier.actif?'checked':'')+'> Afficher les jours à barrer</label>'+
@@ -1237,16 +1261,23 @@ function ongletDemain(C){
   C.querySelectorAll("[data-modele]").forEach(b=>b.onclick=()=>{ const m=DODO_MODELES[+b.dataset.modele]; D.dodos.phrase1=m[0]; D.dodos.phraseN=m[1]; sauver(); re(); setTimeout(()=>{ const el=document.getElementById("secDodoPhrase"); if(el) el.scrollIntoView({block:"center"}); },50); toast("✅ Modèle choisi : vous pouvez encore le modifier."); });
   $("#dEcoute1").onclick = ()=>dire(phraseDodos(1), true);
   $("#dEcouteN").onclick = ()=>dire(phraseDodos(3), true);
-  C.querySelectorAll("[data-per]").forEach(b=>b.onclick=async ()=>{ const [du,au]=b.dataset.per.split("|"); if(await demander("Retirer cette période ?","Retirer",true)){ Object.keys(D.exceptions).forEach(k=>{ if(k>=du && k<=au) delete D.exceptions[k]; }); sauver(); re(); } });
-  $("#excDu").onchange = ()=>{ if(!$("#excAu").value || $("#excAu").value<$("#excDu").value) $("#excAu").value=$("#excDu").value; };
+  C.querySelectorAll("[data-per]").forEach(b=>b.onclick=async ()=>{ const [du,au]=b.dataset.per.split("|"); if(await demander("Retirer cette période ?","Retirer",true)){ Object.keys(D.exceptions).forEach(k=>{ if(k>=du && k<=au) delete D.exceptions[k]; }); for(const k in D.nomsExc) if(k>=du && k<=au) delete D.nomsExc[k]; sauver(); re(); } });
+  const champs = {du:"#excDu", au:"#excAu", type:"#excType", nom:"#excNom"};
+  if(brouillonExc) for(const k in champs) if(brouillonExc[k]) $(champs[k]).value = brouillonExc[k];
+  const noter = ()=>{ brouillonExc = {}; for(const k in champs) brouillonExc[k] = $(champs[k]).value; $("#excAlerte").classList.toggle("cache", !brouillonExc.du); };
+  if(brouillonExc && brouillonExc.du) $("#excAlerte").classList.remove("cache");
+  $("#excDu").onchange = ()=>{ if(!$("#excAu").value || $("#excAu").value<$("#excDu").value) $("#excAu").value=$("#excDu").value; noter(); };
+  ["#excAu","#excType","#excNom"].forEach(q=>$(q).addEventListener("change", noter));
   $("#excAj").onclick = ()=>{
-    const du=$("#excDu").value, au=$("#excAu").value||du;
+    const du=$("#excDu").value, au=$("#excAu").value||du, nom=$("#excNom").value.trim();
     if(!du){ toast("Choisissez la date de début."); return; }
     if(au<du){ toast("La date de fin est avant la date de début."); return; }
     const d=new Date(du+"T12:00"), f=new Date(au+"T12:00"); let n=0;
-    while(d<=f && n<370){ D.exceptions[cleJour(d)]=$("#excType").value; d.setDate(d.getDate()+1); n++; }
-    sauver(); re(); toast("✅ "+n+" jour"+(n>1?"s":"")+" ajouté"+(n>1?"s":""));
+    while(d<=f && n<370){ const k=cleJour(d); D.exceptions[k]=$("#excType").value; if(nom) D.nomsExc[k]=nom; else delete D.nomsExc[k]; d.setDate(d.getDate()+1); n++; }
+    const ok = sauver(); brouillonExc = null; re();
+    if(ok) toast("✅ "+n+" jour"+(n>1?"s":"")+" enregistré"+(n>1?"s":""));
   };
+  if($("#vacProg")) $("#vacProg").onclick = ()=>{ D.programmes.vacances = D.programmes.weekend.map(m=>({...m, id:nid()})); D.types.find(t=>t.id==="vac").programme="vacances"; sauver(); re(); toast("✅ Créés : modifiez-les dans Journées › Vacances."); };
   $("#calActif").onchange = e=>{ D.calendrier.actif=e.target.checked; sauver(); };
   $("#calMatin").onchange = e=>{ D.calendrier.rappelMatin=e.target.checked; sauver(); };
   $("#calRetour").onchange = e=>{ D.dodos.phraseRetour=e.target.value.trim()||RETOUR_DEFAUT; sauver(); toast("✅ Phrase enregistrée"); };
@@ -1416,6 +1447,7 @@ $("#fichierSauv").addEventListener("change", e=>{
 /* --- Onglet Aide-mémoire : parties numérotées et repliables --- */
 function ongletAide(C){
   const P = [
+    ["vacances","🏖️ Vacances et jours spéciaux : mode d'emploi", '<ol><li>Onglet <b>Demain</b> › « Jours exceptionnels ».</li><li>Écrire un nom (ex. Vacances de Noël).</li><li><b>Du</b> : premier jour à la maison. <b>Au</b> : dernier jour à la maison (la veille du retour).</li><li>« Ce sera » : <b>Vacances</b>.</li><li>Toucher <b>➕ Ajouter la période</b>. Sans ce bouton, rien n\'est enregistré.</li><li>Vérifier : la période est dans la liste, et la ligne « Demain » en haut de l\'onglet est juste.</li></ol><p><b>Les moments :</b> les vacances reprennent ceux du week-end. Pour en avoir d\'autres : « Créer des moments spécial vacances », puis onglet Journées › Vacances.</p><p><b>Modifier une période :</b> 🗑, puis l\'ajouter à nouveau.</p>'],
     ["entrer","🔒 Entrer dans l'espace administrateur", '<p>Appuyer <b>3 secondes</b> sur le logo en haut à gauche (un cercle doré se remplit), puis taper le code. 👁 montre ce que l\'on tape. Après 5 erreurs, il faut attendre 1 minute. L\'espace se referme seul après 5 minutes sans activité.</p>'],
     ["epingle","📱 Pour qu'il reste dans le carnet : l'épinglage d'écran (Android)", '<ol><li>Une seule fois : <b>Paramètres</b> du téléphone › <b>Sécurité</b> (ou « Sécurité et confidentialité » › « Autres paramètres de sécurité ») › <b>Épinglage d\'application</b> : l\'activer, et cocher « Demander le code avant de désépingler ».</li><li>Ouvrir le carnet, puis le bouton <b>carré</b> des applis récentes (ou glisser du bas vers le haut et maintenir).</li><li>Toucher l\'icône en haut de la fenêtre du carnet › <b>Épingler</b>.</li><li>Pour sortir : maintenir <b>Retour</b> + <b>Applis récentes</b> (ou glisser vers le haut et maintenir), puis taper le code du téléphone.</li></ol><p class="aide">Les noms des menus changent selon la marque. Chercher « épingl » dans la recherche des Paramètres.</p>'],
     ["test","🧪 Nouvelle version : la fiche de test", '<p>À chaque nouvelle version, les nouveautés s\'affichent une fois, puis la fiche de test revient à chaque entrée dans l\'espace administrateur tant que toutes les étapes ne sont pas testées. Onglet 🧪 Test, à tout moment. À la fin : « 📋 Copier mes remarques » et coller le texte dans la conversation avec Claude.</p>'],
